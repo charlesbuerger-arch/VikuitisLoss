@@ -1463,7 +1463,7 @@
   </div><!-- /#mainContent -->
 
   <script>
-    function verifyPassword() {
+   function verifyPassword() {
       const correctPassword = '00100';
       const inputEl = document.getElementById('passwordInput');
       const errorEl = document.getElementById('passwordError');
@@ -1479,8 +1479,20 @@
         document.body.classList.remove('pg-scroll-lock');
         if (errorEl) errorEl.textContent = '';
         window.scrollTo(0, 0);
-        setTimeout(function() { window.dispatchEvent(new Event('resize')); }, 50);
-        setTimeout(function() { window.dispatchEvent(new Event('resize')); }, 250);
+        requestAnimationFrame(function() {
+          window.dispatchEvent(new Event('resize'));
+          if (typeof drawRayFrame === 'function') drawRayFrame();
+          if (typeof drawEnvelopeHeatmap === 'function') drawEnvelopeHeatmap();
+          if (typeof rayVisible !== 'undefined' && !rayAnimFrame && !rayReducedMotion) {
+            rayVisible = true;
+            loopRaySimulation();
+          }
+        });
+        setTimeout(function() {
+          window.dispatchEvent(new Event('resize'));
+          if (typeof drawRayFrame === 'function') drawRayFrame();
+          if (typeof drawEnvelopeHeatmap === 'function') drawEnvelopeHeatmap();
+        }, 250);
       } else {
         if (errorEl) errorEl.textContent = 'INVALID ACCESS CODE';
         inputEl.value = '';
@@ -1492,7 +1504,6 @@
         }
       }
     }
-
     // Global Chart.js OLED Matte Defaults
     Chart.defaults.font.family = '"JetBrains Mono", monospace';
     Chart.defaults.color = '#94A3B8';
@@ -1831,7 +1842,9 @@
 
     // Charts (OLED Matte Styling)
     var gridOpts = { color: '#2A2A2A', borderDash: [3, 4] };
-
+var gridOpts = { color: '#2A2A2A', borderDash: [3, 4] };
+    var oledGrid = gridOpts;
+var oledGrid = gridOpts;
     new Chart(document.getElementById('opticalRadarChart'), {
       type: 'radar',
       data: {
