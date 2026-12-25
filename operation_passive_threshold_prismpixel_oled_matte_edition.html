@@ -1,0 +1,2498 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operation Passive Threshold — PrismPixel™ | Lumen8 Laboratories</title>
+  <!-- Embedded Brand Typography: Montserrat (Facia/Display), Inter (Body), JetBrains Mono (Telemetry), Cormorant Garamond (Editorial Bridge) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Montserrat"', 'sans-serif'],
+            sans: ['"Inter"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif']
+          },
+          colors: {
+            void: '#000000',
+            oled: '#050608',
+            surface: '#0A0C10',
+            elevated: '#0F1218',
+            graphite: '#2A2A2A',
+            steel: '#16181D',
+            pcyan: '#00F0FF',
+            ochill: '#00D4FF',
+            pviolet: '#6D2891',
+            pmagenta: '#B52B65',
+            pcoral: '#E63946',
+            pemerald: '#10B981',
+            pamber: '#F59E0B'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --pp-void: #000000;
+      --pp-oled: #050608;
+      --pp-surface: #0A0C10;
+      --pp-border: #2A2A2A;
+      --pp-border-light: rgba(255, 255, 255, 0.14);
+      --pp-white: #FFFFFF;
+      --pp-text: #CBD5E1;
+      --pp-muted: #94A3B8;
+      --pp-gradient: linear-gradient(90deg, #00F0FF 0%, #6D2891 45%, #B52B65 72%, #E63946 100%);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--pp-void);
+      color: var(--pp-text);
+      line-height: 1.62;
+      overflow-x: hidden;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    .facia-eyebrow {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+    }
+
+    .facia-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+    }
+
+    .prismatic-rule {
+      height: 1px;
+      background: var(--pp-gradient);
+      width: 100%;
+    }
+
+    .prismatic-rule-2 {
+      height: 2px;
+      background: var(--pp-gradient);
+    }
+
+    .prismatic-text {
+      background: var(--pp-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .oled-card {
+      background-color: var(--pp-surface);
+      border: 1px solid var(--pp-border);
+      border-radius: 6px;
+      min-width: 0;
+    }
+
+    .oled-card-deep {
+      background-color: var(--pp-oled);
+      border: 1px solid var(--pp-border);
+      border-radius: 6px;
+      min-width: 0;
+    }
+
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      height: 300px;
+      max-height: 400px;
+    }
+    .chart-container-wide {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      height: 320px;
+      max-height: 420px;
+    }
+    .chart-container-donut {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+      margin: 0 auto;
+      height: 290px;
+      max-height: 360px;
+    }
+    @media (min-width: 768px) {
+      .chart-container { height: 340px; }
+      .chart-container-wide { height: 370px; }
+      .chart-container-donut { height: 310px; }
+    }
+
+    .ray-canvas-box { position: relative; width: 100%; height: 290px; max-height: 340px; }
+    .env-canvas-box { position: relative; width: 100%; height: 310px; max-height: 380px; }
+    .plotly-surface-box { position: relative; width: 100%; height: 360px; max-height: 430px; }
+    @media (min-width: 768px) {
+      .ray-canvas-box { height: 325px; }
+      .env-canvas-box { height: 335px; }
+      .plotly-surface-box { height: 400px; }
+    }
+
+    .nav-link {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #94A3B8;
+      border-bottom: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .nav-link:hover { color: #FFFFFF; }
+    .nav-link.active {
+      color: #FFFFFF;
+      border-bottom: 1px solid #00F0FF;
+    }
+
+    /* Architectural Buttons */
+    .pp-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background-color: #050608;
+      color: #94A3B8;
+      border: 1px solid #2A2A2A;
+      border-radius: 4px;
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+    .pp-btn:hover {
+      color: #FFFFFF;
+      border-color: rgba(255,255,255,0.45);
+    }
+    .pp-btn.active {
+      background-color: #FFFFFF;
+      color: #000000;
+      border-color: #FFFFFF;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .step-card.checked {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: #10B981;
+    }
+    .step-card.checked .step-badge {
+      background-color: #10B981;
+      color: #000000;
+      border-color: #10B981;
+    }
+
+    input[type="range"].pp-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 2px;
+      background: #2A2A2A;
+      outline: none;
+    }
+    input[type="range"].pp-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      background: #FFFFFF;
+      border: 2px solid #00F0FF;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    input[type="range"].pp-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      background: #FFFFFF;
+      border: 2px solid #00F0FF;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .pill-spec {
+      display: inline-flex;
+      align-items: center;
+      background: #FFFFFF;
+      color: #000000;
+      border-radius: 3px;
+      overflow: hidden;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .pill-spec span {
+      padding: 4px 10px;
+      border-right: 1px solid rgba(0, 0, 0, 0.18);
+    }
+    .pill-spec span:last-child { border-right: none; }
+  </style>
+  <style id="pg-gate-styles">
+    /* Standalone Mobile-Safe Password Gate — PrismPixel OLED Matte */
+    body.pg-scroll-lock {
+      overflow: hidden !important;
+      height: 100vh !important;
+    }
+    #mainContent.pg-locked {
+      display: none !important;
+    }
+    #passwordGate.pg-hidden {
+      display: none !important;
+    }
+    #passwordGate {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background-color: #000000;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .pg-card {
+      width: 100%;
+      max-width: 420px;
+      background-color: #080A0F;
+      border: 1px solid #2A2A2A;
+      border-radius: 6px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+    .pg-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      margin: 0 0 8px 0;
+    }
+    .pg-subtitle {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      color: #94A3B8;
+      margin: 0 0 24px 0;
+      line-height: 1.5;
+    }
+    .pg-input {
+      width: 100%;
+      background-color: #000000;
+      color: #FFFFFF;
+      border: 1px solid #2A2A2A;
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      letter-spacing: 0.22em;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.18s ease;
+    }
+    .pg-input:focus {
+      border-color: #38EFE7;
+    }
+    .pg-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px 16px;
+      background-color: #FFFFFF;
+      color: #000000;
+      border: 1px solid #FFFFFF;
+      border-radius: 6px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.18s ease;
+    }
+    .pg-btn:hover {
+      opacity: 0.88;
+    }
+    .pg-error {
+      min-height: 18px;
+      margin-top: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #F43F5E;
+      letter-spacing: 0.06em;
+    }
+    @keyframes pgShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .pg-shake {
+      animation: pgShake 0.36s ease;
+    }
+    @media print {
+      #passwordGate { display: none !important; }
+      #mainContent { display: block !important; }
+      body.pg-scroll-lock { overflow: visible !important; height: auto !important; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-pcyan selection:text-black pg-scroll-lock">
+
+  <!-- Standalone Password Gate -->
+  <div class="password-gate" id="passwordGate" role="dialog" aria-modal="true" aria-labelledby="pgTitle">
+    <div class="pg-card" id="pgCard">
+      <div class="flex justify-center mb-5">
+        <svg width="88" height="48" viewBox="0 0 220 118" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="PrismPixel Faceted Infinity-Prism Emblem">
+          <defs>
+            <linearGradient id="pgBowtieGrad" x1="0" y1="0" x2="220" y2="118" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38EFE7"/>
+              <stop offset="50%" stop-color="#6D7CFF"/>
+              <stop offset="100%" stop-color="#B855F7"/>
+            </linearGradient>
+          </defs>
+          <polygon points="10,12 110,59 10,106" stroke="url(#pgBowtieGrad)" stroke-width="4" fill="rgba(56,239,231,0.03)" stroke-linejoin="miter"/>
+          <polygon points="210,12 110,59 210,106" stroke="url(#pgBowtieGrad)" stroke-width="4" fill="rgba(184,85,247,0.03)" stroke-linejoin="miter"/>
+          <polygon points="28,28 110,59 28,90" stroke="url(#pgBowtieGrad)" stroke-width="1.5" fill="none" opacity="0.7"/>
+          <polygon points="192,28 110,59 192,90" stroke="url(#pgBowtieGrad)" stroke-width="1.5" fill="none" opacity="0.7"/>
+          <line x1="10" y1="12" x2="28" y2="28" stroke="url(#pgBowtieGrad)" stroke-width="1.2" opacity="0.65"/>
+          <line x1="10" y1="106" x2="28" y2="90" stroke="url(#pgBowtieGrad)" stroke-width="1.2" opacity="0.65"/>
+          <line x1="210" y1="12" x2="192" y2="28" stroke="url(#pgBowtieGrad)" stroke-width="1.2" opacity="0.65"/>
+          <line x1="210" y1="106" x2="192" y2="90" stroke="url(#pgBowtieGrad)" stroke-width="1.2" opacity="0.65"/>
+        </svg>
+      </div>
+      <h1 class="pg-title" id="pgTitle">RESTRICTED ACCESS</h1>
+      <p class="pg-subtitle">Operation Passive Threshold — Beyond 3M Vikuiti Glazing</p>
+      <input
+        type="password"
+        id="passwordInput"
+        class="pg-input"
+        placeholder="ACCESS CODE"
+        autocomplete="off"
+        aria-label="Enter access code"
+        onkeydown="if (event.key === 'Enter') verifyPassword();"
+      >
+      <button type="button" class="pg-btn" onclick="verifyPassword()">UNLOCK</button>
+      <div class="pg-error" id="passwordError" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div id="mainContent" class="pg-locked">
+  <!-- Sticky OLED Matte Navigation -->
+  <nav class="sticky top-0 z-50 bg-void/95 backdrop-blur-md border-b border-graphite">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-14">
+        <a href="#top" class="flex items-center gap-3 shrink-0 group">
+          <!-- Mini Inline Faceted Infinity-Prism SVG -->
+          <svg width="26" height="14" viewBox="0 0 120 60" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="ppNavGrad" x1="0" y1="0" x2="120" y2="60" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#00F0FF"/>
+                <stop offset="45%" stop-color="#6D2891"/>
+                <stop offset="72%" stop-color="#B52B65"/>
+                <stop offset="100%" stop-color="#E63946"/>
+              </linearGradient>
+            </defs>
+            <polygon points="4,6 60,30 4,54" stroke="url(#ppNavGrad)" stroke-width="5" fill="none" stroke-linejoin="miter"/>
+            <polygon points="116,6 60,30 116,54" stroke="url(#ppNavGrad)" stroke-width="5" fill="none" stroke-linejoin="miter"/>
+            <line x1="4" y1="6" x2="116" y2="54" stroke="url(#ppNavGrad)" stroke-width="1.5" opacity="0.5"/>
+            <line x1="4" y1="54" x2="116" y2="6" stroke="url(#ppNavGrad)" stroke-width="1.5" opacity="0.5"/>
+          </svg>
+          <span class="font-display font-light text-white tracking-[-0.02em] text-base">prism<span class="font-normal">pixel</span><sup class="text-[9px] text-slate-400 ml-0.5">™</sup></span>
+          <span class="hidden lg:inline-block font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500 border-l border-graphite pl-3">Passive Threshold SOP</span>
+        </a>
+        <div class="flex items-center gap-3 sm:gap-5 overflow-x-auto no-scrollbar ml-4">
+          <a href="#physics" class="nav-link whitespace-nowrap py-4">Physics</a>
+          <a href="#tariffs" class="nav-link whitespace-nowrap py-4">2026 Tariffs</a>
+          <a href="#tco" class="nav-link whitespace-nowrap py-4">5-Yr TCO</a>
+          <a href="#labor" class="nav-link whitespace-nowrap py-4">Labor</a>
+          <a href="#governance" class="nav-link whitespace-nowrap py-4">IP &amp; Specs</a>
+          <a href="#field-sops" class="nav-link whitespace-nowrap py-4">Field SOPs</a>
+          <a href="#rollout" class="nav-link whitespace-nowrap py-4">90-Day Plan</a>
+        </div>
+      </div>
+    </div>
+    <!-- 1px Prismatic Read Progress Bar -->
+    <div class="w-full h-[1px] bg-graphite">
+      <div id="readProgressBar" class="h-full w-0 transition-all duration-100" style="background: linear-gradient(90deg, #00F0FF 0%, #6D2891 45%, #B52B65 72%, #E63946 100%);"></div>
+    </div>
+  </nav>
+
+  <!-- Architectural OLED Matte Hero -->
+  <header id="top" class="relative bg-void border-b border-graphite overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-24">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-10">
+        <div class="max-w-4xl">
+          <div class="flex flex-wrap items-center gap-3 mb-6">
+            <span class="facia-eyebrow text-[10px] text-slate-400">Lumen8 Laboratories Inc.</span>
+            <span class="text-graphite">|</span>
+            <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400">Dec 2026 Edition</span>
+            <span class="text-graphite">|</span>
+            <div class="pill-spec">
+              <span>Glass™</span>
+              <span>Glow™</span>
+              <span>0.0W Passive</span>
+            </div>
+          </div>
+
+          <div class="facia-eyebrow text-xs sm:text-sm text-white/90 mb-2 tracking-[0.28em]">PRISMPIXEL <span class="font-serif italic lowercase tracking-normal text-slate-400 text-base mx-1">by</span> VOXEL WORX</div>
+          <h1 class="font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-[0.06em] uppercase text-white leading-[1.08]">
+            Operation Passive Threshold
+          </h1>
+          <div class="prismatic-rule-2 w-32 my-6"></div>
+          <p class="text-base sm:text-lg text-slate-300 max-w-3xl leading-relaxed font-light">
+            Beyond discontinued <strong class="text-white font-medium">3M™ Vikuiti™ (XRVS)</strong> glazing: an end-to-end engineering, Section 301 tariff, CSI MasterFormat specification, and 90-day national execution blueprint migrating legacy microbead films to zero-VOC covalent optical canvases (<strong class="text-white font-medium">PrismPixel Glass™</strong> &amp; <strong class="text-white font-medium">Glow™</strong>) and recyclable clean-release <strong class="text-white font-medium">BoPET</strong> carriers.
+          </p>
+        </div>
+
+        <!-- Hero Faceted Wireframe Infinity-Prism (⋈) Mark -->
+        <div class="shrink-0 flex flex-col items-start lg:items-end">
+          <div class="p-6 oled-card-deep border border-graphite">
+            <svg width="160" height="86" viewBox="0 0 220 118" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="PrismPixel Faceted Infinity-Prism Emblem">
+              <defs>
+                <linearGradient id="ppHeroGrad" x1="0" y1="0" x2="220" y2="118" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#00F0FF"/>
+                  <stop offset="45%" stop-color="#6D2891"/>
+                  <stop offset="72%" stop-color="#B52B65"/>
+                  <stop offset="100%" stop-color="#E63946"/>
+                </linearGradient>
+                <filter id="ppGlow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="2.5" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+              <!-- Outer Wireframe -->
+              <polygon points="10,12 110,59 10,106" stroke="url(#ppHeroGrad)" stroke-width="2.5" fill="rgba(0,240,255,0.03)" filter="url(#ppGlow)"/>
+              <polygon points="210,12 110,59 210,106" stroke="url(#ppHeroGrad)" stroke-width="2.5" fill="rgba(230,57,70,0.03)" filter="url(#ppGlow)"/>
+              <!-- Internal Facets -->
+              <polygon points="28,28 110,59 28,90" stroke="url(#ppHeroGrad)" stroke-width="1" fill="none" opacity="0.65"/>
+              <polygon points="192,28 110,59 192,90" stroke="url(#ppHeroGrad)" stroke-width="1" fill="none" opacity="0.65"/>
+              <line x1="10" y1="12" x2="28" y2="28" stroke="url(#ppHeroGrad)" stroke-width="1" opacity="0.6"/>
+              <line x1="10" y1="106" x2="28" y2="90" stroke="url(#ppHeroGrad)" stroke-width="1" opacity="0.6"/>
+              <line x1="210" y1="12" x2="192" y2="28" stroke="url(#ppHeroGrad)" stroke-width="1" opacity="0.6"/>
+              <line x1="210" y1="106" x2="192" y2="90" stroke="url(#ppHeroGrad)" stroke-width="1" opacity="0.6"/>
+              <line x1="10" y1="59" x2="210" y2="59" stroke="url(#ppHeroGrad)" stroke-width="0.75" stroke-dasharray="3 4" opacity="0.45"/>
+            </svg>
+            <div class="mt-3 flex justify-between font-mono text-[9px] uppercase tracking-[0.2em] text-slate-500">
+              <span>Clearspace 1.5×</span>
+              <span>8px Grid</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6-KPI Telemetry Strip -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mt-12">
+        <div class="oled-card p-4 hover:border-white/40 transition">
+          <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400 mb-1.5">Dry Film Thickness</div>
+          <div class="font-mono text-2xl font-bold text-white tabular-nums">12–15 µm</div>
+          <div class="text-[11px] text-slate-500 mt-1">7× thinner than 100 µm</div>
+        </div>
+        <div class="oled-card p-4 hover:border-white/40 transition">
+          <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400 mb-1.5">Daylight Clarity</div>
+          <div class="font-mono text-2xl font-bold text-white tabular-nums">85.6–92%</div>
+          <div class="text-[11px] text-slate-500 mt-1">vs. 62% dark-grey Vikuiti</div>
+        </div>
+        <div class="oled-card p-4 hover:border-pemerald/60 transition">
+          <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400 mb-1.5">Hotspot Extinction</div>
+          <div class="font-mono text-2xl font-bold text-pemerald tabular-nums">&gt;99.0%</div>
+          <div class="text-[11px] text-slate-500 mt-1">±57° (114°) viewing cone</div>
+        </div>
+        <div class="oled-card p-4 hover:border-ochill/60 transition">
+          <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400 mb-1.5">Landed U.S. 4L Case</div>
+          <div class="font-mono text-2xl font-bold text-ochill tabular-nums">$6.33/sf</div>
+          <div class="text-[11px] text-slate-500 mt-1">vs. $6.40 tariffed China</div>
+        </div>
+        <div class="oled-card p-4 hover:border-pemerald/60 transition">
+          <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400 mb-1.5">5-Yr Net Margin</div>
+          <div class="font-mono text-2xl font-bold text-pemerald tabular-nums">50.8–53.8%</div>
+          <div class="text-[11px] text-slate-500 mt-1">vs. −39.5% PSA scrape</div>
+        </div>
+        <div class="oled-card p-4 hover:border-white/40 transition">
+          <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400 mb-1.5">National Targets</div>
+          <div class="font-mono text-2xl font-bold text-white tabular-nums">29 Firms</div>
+          <div class="text-[11px] text-slate-500 mt-1">13 Wave 1 • 16 Wave 2</div>
+        </div>
+      </div>
+
+      <!-- Principal Bar -->
+      <div class="mt-8 pt-6 border-t border-graphite flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] font-mono text-slate-500">
+          <span><strong class="text-white">Charles A. Buerger Jr.</strong> • Principal Formulation Scientist (GA)</span>
+          <span><strong class="text-white">Michael Hyams</strong> • Voxel Worx (TX)</span>
+          <span><strong class="text-white">Dominic Carini</strong> • Commercial Sales (FL)</span>
+          <span><strong class="text-white">Charles Wang</strong> • Mfg. Finance</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="#tariffs" class="px-4 py-2 rounded-sm bg-white text-black font-mono font-bold text-[11px] uppercase tracking-[0.12em] hover:bg-slate-200 transition">Tariff Estimator ↓</a>
+          <a href="#tco" class="px-4 py-2 rounded-sm bg-oled text-white border border-graphite font-mono font-bold text-[11px] uppercase tracking-[0.12em] hover:border-white transition">5-Yr TCO ↓</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-20">
+
+    <!-- SECTION 01: PHYSICS -->
+    <section id="physics" class="scroll-mt-20">
+      <div class="mb-8">
+        <div class="facia-eyebrow text-[11px] text-ochill mb-2">Section 01 <span class="text-graphite mx-2">|</span> Optical Physics &amp; Migration Context</div>
+        <h2 class="facia-title text-2xl sm:text-4xl">Why 3M Retired Vikuiti—and How Covalent Photon Steering Works</h2>
+        <div class="prismatic-rule-2 w-20 my-4"></div>
+        <p class="text-slate-300 text-sm sm:text-base max-w-4xl leading-relaxed">
+          Following 3M Company's early-2024 discontinuation of <strong class="text-white">Vikuiti™ (XRVS)</strong> as it pivoted manufacturing lines toward mass electronics optics, architectural AV specifiers faced an immediate vacuum across Division 08, 09, 11, and 27 project manuals. Designed for lamp-era projection, 100 µm monolayer microbead-and-black-PVC webs hit a hard cost ceiling ($36–$150+/sq. ft.), divided glazing with 60-inch vertical seams, and suffered three severe laser-era failures: 3.7-gain central hot-spotting, coherent RGB speckle amplification, and steep 0.25:1 ultra-short-throw (UST) baffle clipping. <strong class="text-white">PrismPixel™</strong> replaces dark absorption with ambient epoxy-silane covalent (<span class="font-mono text-ochill">Si–O–Si</span>) sub-diffuse Henyey-Greenstein forward scattering (<span class="font-mono text-ochill">g ≈ 0.88–0.93</span>; <span class="font-mono text-ochill">~5.8:1</span> forward-to-backward ratio; <span class="font-mono text-ochill">τ<sub>tot</sub> ≈ 0.155</span>) at <strong class="text-white">12–15 µm dry film thickness</strong>—below the 150 µm thermal code threshold on silica float glass or clean-release <span class="font-mono text-ochill">BoPET</span>.
+        </p>
+      </div>
+
+      <!-- Thickness Pictograph -->
+      <div class="oled-card p-6 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-ochill">Proportional Thickness Pictograph</span>
+            <h3 class="font-display text-lg font-semibold tracking-wide text-white mt-0.5">Dry Film Thickness vs. Thermal-Shock &amp; Fire-Exemption Limits</h3>
+          </div>
+          <span class="font-mono text-[10px] font-bold px-3 py-1 rounded-sm bg-oled text-pemerald border border-pemerald/40 uppercase tracking-wider">1/60th of 0.9 mm IBC § 803.2 Limit</span>
+        </div>
+        <div class="space-y-4">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-1.5">
+              <span class="font-semibold text-white">PrismPixel Glass™ / Glow™ (Covalent Silane)</span>
+              <span class="font-mono font-semibold text-ochill tabular-nums">12–15 µm DFT (43 µm wet) • 9% of thermal limit</span>
+            </div>
+            <div class="w-full h-5 bg-oled border border-graphite overflow-hidden relative flex items-center">
+              <div class="h-full" style="width: 9%; background: linear-gradient(90deg, #00F0FF 0%, #6D2891 100%);"></div>
+              <span class="font-mono text-[10px] font-bold text-ochill ml-2">▮ 1× BASELINE</span>
+            </div>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-1.5">
+              <span class="font-medium text-slate-300">Legacy 3M Vikuiti XRVS (+ PSA Layer)</span>
+              <span class="font-mono font-medium text-pcoral tabular-nums">~100–125 µm • ~7–8× thicker</span>
+            </div>
+            <div class="w-full h-5 bg-oled border border-graphite overflow-hidden relative flex items-center">
+              <div class="h-full bg-slate-600" style="width: 75%;"></div>
+              <span class="font-mono text-[10px] text-slate-400 ml-2">▮▮▮▮▮▮▮</span>
+            </div>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-1.5">
+              <span class="font-medium text-slate-300">China $35/m² &amp; Glimm EU Imported PET (+ PSA)</span>
+              <span class="font-mono font-medium text-pmagenta tabular-nums">~100–130 µm • ~7–9× thicker</span>
+            </div>
+            <div class="w-full h-5 bg-oled border border-graphite overflow-hidden relative flex items-center">
+              <div class="h-full bg-pmagenta/70" style="width: 80%;"></div>
+              <span class="font-mono text-[10px] text-slate-300 ml-2">▮▮▮▮▮▮▮▮</span>
+            </div>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-1.5">
+              <span class="font-semibold text-white">Architectural Thermal-Shock Threshold (Full Scale)</span>
+              <span class="font-mono font-semibold text-white tabular-nums">150 µm (0.15 mm) • Low-E IGU Code Benchmark</span>
+            </div>
+            <div class="w-full h-5 bg-oled border border-dashed border-white/30 overflow-hidden relative">
+              <div class="h-full bg-white/5 border-r-2 border-pcoral" style="width: 100%;"></div>
+              <span class="absolute right-2 top-0.5 font-mono text-[10px] font-bold text-pcoral">150 µm CEILING • IBC § 803.2 = 900 µm</span>
+            </div>
+          </div>
+        </div>
+        <p class="text-xs text-slate-400 mt-4 leading-relaxed">
+          <strong class="text-white">Key Takeaway:</strong> At just <strong class="text-white">12–15 µm dry film thickness</strong>, covalent PrismPixel coatings sit 10× below the 150 µm Low-E thermal-shock boundary and at 1/60th of the 0.9 mm (900 µm) <span class="font-mono text-slate-200">IBC § 803.2</span> interior-finish fire exemption.
+        </p>
+      </div>
+
+      <!-- Ray Simulator + Radar -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+        <div class="oled-card p-6 lg:col-span-7 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-ochill">Interactive Cross-Section • HTML5 Canvas</span>
+              <h3 class="font-display text-lg font-semibold text-white mt-0.5">Microstructure Ray-Steering Simulator</h3>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="setRayMode('glass')" id="btn-ray-glass" class="pp-btn active px-3 py-1.5">Glass™</button>
+              <button type="button" onclick="setRayMode('glow')" id="btn-ray-glow" class="pp-btn px-3 py-1.5">Glow™</button>
+              <button type="button" onclick="setRayMode('vikuiti')" id="btn-ray-vikuiti" class="pp-btn px-3 py-1.5">Vikuiti XRVS</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 oled-card-deep px-4 py-2.5 mb-3">
+            <div class="flex items-center gap-3 flex-1 min-w-[200px]">
+              <label for="rayLuxSlider" class="font-mono text-[10px] uppercase tracking-wider text-slate-400 whitespace-nowrap">Ambient Lux:</label>
+              <input type="range" id="rayLuxSlider" min="100" max="15000" step="100" value="300" class="w-full pp-slider cursor-pointer" oninput="updateRayLux(this.value)">
+              <span id="rayLuxReadout" class="font-mono text-xs font-bold text-white w-20 text-right shrink-0 tabular-nums">300 lux</span>
+            </div>
+            <span id="rayStatusBadge" class="font-mono text-[10px] font-bold uppercase px-2.5 py-1 rounded-sm bg-oled text-ochill border border-ochill/40">Optimal Glass™ Zone</span>
+          </div>
+
+          <div class="ray-canvas-box rounded-sm overflow-hidden border border-graphite bg-void">
+            <canvas id="rayCanvas" class="w-full h-full block"></canvas>
+          </div>
+          <p id="rayCaption" class="text-xs text-slate-400 mt-4 leading-relaxed">
+            <strong class="text-ochill">PrismPixel Glass™ (12–15 µm Covalent):</strong> Ambient daylight passes straight through uncollimated (85.6%–92.0% clear pass-through, ~4.2% haze), while steep 35° grazing laser beams undergo aperiodic sub-diffuse forward scattering across a ±57° (114°) viewing cone with zero opaque pinhole clipping and &gt;99.0% central hotspot extinction.
+          </p>
+        </div>
+
+        <div class="oled-card p-6 lg:col-span-5 flex flex-col">
+          <div class="mb-3">
+            <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-ochill">Normalized Performance Index • Chart.js</span>
+            <h3 class="font-display text-lg font-semibold text-white mt-0.5">Multi-Axis Optical Scorecard</h3>
+          </div>
+          <div class="chart-container flex-grow">
+            <canvas id="opticalRadarChart"></canvas>
+          </div>
+          <p class="text-xs text-slate-400 mt-3 leading-relaxed">
+            <strong class="text-white">Key Takeaway:</strong> Comparing six specification criteria side by side, PrismPixel Glass™ and Glow™ eliminate the trade-off between daylight sightlines, UST laser uniformity, seamless spans, and zero-tariff U.S. supply security.
+          </p>
+        </div>
+      </div>
+
+      <!-- Gain Curve + Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+        <div class="oled-card p-6 lg:col-span-7 flex flex-col">
+          <div class="mb-3">
+            <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-ochill">Angular Luminance Profile • Chart.js</span>
+            <h3 class="font-display text-lg font-semibold text-white mt-0.5">Forward Gain Distribution vs. Central Laser Hot-Spotting</h3>
+          </div>
+          <div class="chart-container-wide flex-grow">
+            <canvas id="gainCurveChart"></canvas>
+          </div>
+          <p class="text-xs text-slate-400 mt-3 leading-relaxed">
+            <strong class="text-white">Key Takeaway:</strong> Any rear-projection gain above 1.8 triggers glaring axial hot-spotting under 3,000–10,000 lm commercial laser engines. Legacy Vikuiti™ spikes to <strong class="text-pcoral">3.7× on-axis</strong>; PrismPixel Glass™ maintains smooth forward redistribution across the full <strong class="text-ochill">±57° (114°)</strong> viewing cone.
+          </p>
+        </div>
+
+        <div class="lg:col-span-5 grid grid-cols-1 gap-4 min-w-0">
+          <div class="oled-card p-5 border-l-2 border-l-pemerald">
+            <div class="flex items-center gap-2 mb-2.5">
+              <span class="font-mono text-xs font-bold text-pemerald">[✓]</span>
+              <h3 class="font-display text-sm font-semibold uppercase tracking-wider text-white">Where Passive 0.0 W Optics Excel</h3>
+            </div>
+            <ul class="space-y-2 text-xs text-slate-300 leading-relaxed">
+              <li><strong class="text-white">Glass™ (&lt;300–500 lux):</strong> Shaded atriums, arcades, museum artifact vitrines (no 45° Pepper's Ghost depth), and dusk-to-night 4K/8K facades.</li>
+              <li><strong class="text-white">Glow™ (&gt;800 lux):</strong> Bright corporate lobbies, airport concourses, and shallow 0.25:1–0.45:1 UST soffits needing rear-clutter occlusion.</li>
+              <li><strong class="text-white">Plenum Service:</strong> Zero watts or heat on glass; runs passively from −20°C to +60°C.</li>
+            </ul>
+          </div>
+
+          <div class="oled-card p-5 border-l-2 border-l-pcoral">
+            <div class="flex items-center gap-2 mb-2.5">
+              <span class="font-mono text-xs font-bold text-pcoral">[!]</span>
+              <h3 class="font-display text-sm font-semibold uppercase tracking-wider text-white">Hard Physical Operating Boundaries</h3>
+            </div>
+            <ul class="space-y-2 text-xs text-slate-300 leading-relaxed">
+              <li><strong class="text-pcoral">Midday Direct Sun (10k–30k+ lux):</strong> Unshaded exterior south/west glazing needs active high-nit LED mesh or astronomical dusk timers.</li>
+              <li><strong class="text-white">Surface Prep &amp; Plane Focus:</strong> Raw float glass requires strict degreasing; hydrophobic coatings require <span class="font-mono text-slate-200">BoPET</span> (<span class="font-mono text-slate-200">SOP-03</span>).</li>
+              <li><strong class="text-white">Fixed Opacity:</strong> Pair <span class="font-mono text-slate-200">UL/IEC 62368-1</span> rated 48–65 VAC PDLC film when active clear-to-opaque switching is required.</li>
+            </ul>
+          </div>
+
+          <div class="oled-card-deep p-5">
+            <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-ochill mb-3">Three-Path Architectural Spec Crosswalk</div>
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+              <div class="border border-graphite bg-surface p-3 rounded-sm">
+                <div class="text-ochill font-mono font-bold text-[10px] mb-1">OPT-1</div>
+                <div class="font-display font-semibold text-xs text-white">Glass™</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Clear 92%</div>
+              </div>
+              <div class="border border-graphite bg-surface p-3 rounded-sm">
+                <div class="text-pmagenta font-mono font-bold text-[10px] mb-1">OPT-2</div>
+                <div class="font-display font-semibold text-xs text-white">Glow™</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Opaque UST</div>
+              </div>
+              <div class="border border-graphite bg-surface p-3 rounded-sm">
+                <div class="text-pemerald font-mono font-bold text-[10px] mb-1">OPT-3</div>
+                <div class="font-display font-semibold text-xs text-white">BoPET</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Peel Sheet</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2D Lux Matrix / 3D Plotly WebGL Surface -->
+      <div class="oled-card p-6 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-ochill">Operating Envelope &amp; 3D Gain Topology • Canvas + Plotly WebGL</span>
+            <h3 class="font-display text-lg font-semibold text-white mt-0.5">Ambient Glazing Lux vs. Viewing Angle Suitability &amp; 3D Response</h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="setEnvView('2d')" id="btn-env-2d" class="pp-btn active px-3 py-1.5">2D Lux Matrix</button>
+            <button type="button" onclick="setEnvView('3d')" id="btn-env-3d" class="pp-btn px-3 py-1.5">3D WebGL Surface</button>
+          </div>
+        </div>
+
+        <div id="env2dWrapper">
+          <div class="flex flex-wrap items-center gap-4 text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-3">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-ochill inline-block"></span>Glass™ (&lt;500 lux, ±57°)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-pviolet inline-block"></span>Glow™ UST (&lt;2.5k lux, ±70°)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-pmagenta inline-block"></span>Dusk / Shade (&lt;10k lux)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-pcoral inline-block"></span>Active LED (&gt;10k lux)</span>
+          </div>
+          <div class="env-canvas-box rounded-sm overflow-hidden border border-graphite bg-void relative cursor-crosshair">
+            <canvas id="envelopeCanvas" class="w-full h-full block"></canvas>
+            <div id="envTooltip" class="hidden pointer-events-none absolute z-10 bg-void/95 border border-ochill px-3 py-2 text-xs text-white max-w-[240px]"></div>
+          </div>
+        </div>
+
+        <div id="env3dWrapper" class="hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="setSurfaceModel('glass')" id="btn-surf-glass" class="pp-btn active px-2.5 py-1">Glass™ Surface</button>
+              <button type="button" onclick="setSurfaceModel('glow')" id="btn-surf-glow" class="pp-btn px-2.5 py-1">Glow™ Surface</button>
+              <button type="button" onclick="setSurfaceModel('vikuiti')" id="btn-surf-vikuiti" class="pp-btn px-2.5 py-1">Legacy Vikuiti Spike</button>
+            </div>
+            <span class="font-mono text-[10px] text-slate-500">DRAG TO ORBIT • SCROLL TO ZOOM • WEBGL</span>
+          </div>
+          <div class="plotly-surface-box rounded-sm overflow-hidden border border-graphite bg-void">
+            <div id="plotlyOpticalSurface" class="w-full h-full"></div>
+          </div>
+        </div>
+
+        <p id="envCaption" class="text-xs text-slate-400 mt-3 leading-relaxed">
+          <strong class="text-white">Key Takeaway:</strong> Move your cursor across the 2D matrix—or switch to the interactive <strong class="text-white">3D WebGL Surface</strong>—to examine site feasibility across ambient illuminance (50–30,000 lux log scale) and horizontal viewing angle (−75° to +75°).
+        </p>
+      </div>
+
+      <!-- Benchmark Matrix Table -->
+      <div class="oled-card overflow-hidden">
+        <div class="px-6 py-4 bg-oled border-b border-graphite flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-display text-sm font-semibold uppercase tracking-widest text-white">Benchmarked Radiometric &amp; Mechanical Matrix</h3>
+          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-ochill">Verified Tier-1 Optical Telemetry</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-void border-b border-graphite font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                <th class="px-5 py-3.5">Optical Dimension</th>
+                <th class="px-5 py-3.5 text-ochill">PrismPixel Glass™</th>
+                <th class="px-5 py-3.5 text-white">PrismPixel Glow™</th>
+                <th class="px-5 py-3.5">3M Vikuiti XRVS (NOS)</th>
+                <th class="px-5 py-3.5">China $35/m² PET</th>
+                <th class="px-5 py-3.5">Glimm Glassfire™ (EU)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-graphite/70 tabular-nums">
+              <tr class="hover:bg-elevated/60">
+                <td class="px-5 py-3 font-medium text-white">Layer Thickness (DFT)</td>
+                <td class="px-5 py-3 font-mono text-ochill">12–15 µm (43 µm wet)</td>
+                <td class="px-5 py-3 font-mono text-white">12–15 µm (43 µm wet)</td>
+                <td class="px-5 py-3 text-slate-400">~100 µm + PSA (&gt;125 µm)</td>
+                <td class="px-5 py-3 text-slate-400">~100–120 µm + PSA</td>
+                <td class="px-5 py-3 text-slate-400">~100–130 µm + PSA</td>
+              </tr>
+              <tr class="hover:bg-elevated/60">
+                <td class="px-5 py-3 font-medium text-white">Daylight Transmittance</td>
+                <td class="px-5 py-3 font-mono text-ochill">85.6%–92.0% (~4.2% haze)</td>
+                <td class="px-5 py-3 text-slate-300">Opaque luminous canvas</td>
+                <td class="px-5 py-3 text-pcoral">62% dark grey tint</td>
+                <td class="px-5 py-3 text-slate-400">82%–88% hazy grey tint</td>
+                <td class="px-5 py-3 text-slate-400">Tinted grey/black ALR</td>
+              </tr>
+              <tr class="hover:bg-elevated/60">
+                <td class="px-5 py-3 font-medium text-white">Viewing Field</td>
+                <td class="px-5 py-3 text-ochill">±57° (114° cone)</td>
+                <td class="px-5 py-3 text-white">Wide hemisphere</td>
+                <td class="px-5 py-3 text-slate-400">±60° nominal</td>
+                <td class="px-5 py-3 text-slate-400">120°–160° cone</td>
+                <td class="px-5 py-3 text-slate-400">Directional ALR cone</td>
+              </tr>
+              <tr class="hover:bg-elevated/60">
+                <td class="px-5 py-3 font-medium text-white">Laser Hotspot &amp; MTF</td>
+                <td class="px-5 py-3 text-ochill">&gt;99.0% ext. • ~0.82 MTF</td>
+                <td class="px-5 py-3 text-white">Volume speckle depol.</td>
+                <td class="px-5 py-3 text-pcoral">3.7-gain axial hotspot</td>
+                <td class="px-5 py-3 text-slate-400">Center glare &amp; grain</td>
+                <td class="px-5 py-3 text-slate-400">Tight alignment angle</td>
+              </tr>
+              <tr class="hover:bg-elevated/60">
+                <td class="px-5 py-3 font-medium text-white">0.25:1 UST Grazing</td>
+                <td class="px-5 py-3 text-ochill">Zero baffle clipping</td>
+                <td class="px-5 py-3 text-white">Validated LT-003 curve</td>
+                <td class="px-5 py-3 text-pcoral">Fails (pinhole clip)</td>
+                <td class="px-5 py-3 text-slate-400">High Fresnel glare</td>
+                <td class="px-5 py-3 text-slate-400">Needs &gt;12 in. throw</td>
+              </tr>
+              <tr class="hover:bg-elevated/60">
+                <td class="px-5 py-3 font-medium text-white">40-ft Span Geometry</td>
+                <td class="px-5 py-3 text-ochill">Seamless monolithic</td>
+                <td class="px-5 py-3 text-white">Seamless or panel</td>
+                <td class="px-5 py-3 text-slate-400">4–7 seams (60 in. web)</td>
+                <td class="px-5 py-3 text-slate-400">4–7 seams (60 in. web)</td>
+                <td class="px-5 py-3 text-slate-400">8–11 seams (47.2 in.)</td>
+              </tr>
+              <tr class="hover:bg-elevated/60">
+                <td class="px-5 py-3 font-medium text-white">Bond &amp; Lease Exit</td>
+                <td class="px-5 py-3 text-slate-200">5B covalent / D3330 BoPET</td>
+                <td class="px-5 py-3 text-slate-200">5B covalent / D3330 BoPET</td>
+                <td class="px-5 py-3 text-pcoral">Unwarranted baked PSA</td>
+                <td class="px-5 py-3 text-pcoral">2–5 yr acrylic PSA risk</td>
+                <td class="px-5 py-3 text-slate-400">Permanent/specialty PSA</td>
+              </tr>
+              <tr class="hover:bg-elevated/60">
+                <td class="px-5 py-3 font-medium text-white">Supply Status</td>
+                <td class="px-5 py-3 text-pemerald font-semibold">Active U.S. lab (0% duty)</td>
+                <td class="px-5 py-3 text-pemerald font-semibold">Active U.S. lab (0% duty)</td>
+                <td class="px-5 py-3 text-pcoral">Retired early 2024</td>
+                <td class="px-5 py-3 text-pamber">37.97%–41.7% U.S. duty</td>
+                <td class="px-5 py-3 text-slate-400">10.0% EU duty import</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: 2026 TARIFFS -->
+    <section id="tariffs" class="scroll-mt-20">
+      <div class="mb-8">
+        <div class="facia-eyebrow text-[11px] text-ochill mb-2">Section 02 <span class="text-graphite mx-2">|</span> December 2026 USITC Customs &amp; CBP Audit</div>
+        <h2 class="facia-title text-2xl sm:text-4xl">Section 301 Tariffs Flip Landed Cost to Domestic U.S. Production</h2>
+        <div class="prismatic-rule-2 w-20 my-4"></div>
+        <p class="text-slate-300 text-sm sm:text-base max-w-4xl leading-relaxed">
+          Value-engineering buyers frequently cite <strong class="text-white">$35/m² ($3.25/sq. ft.) FOB China</strong> listings without counting December 2026 stacked Chapter 99 Section 301 tariffs (<span class="font-mono text-slate-200">USITC 2026 HTS Rev 21–24</span>), July 2026 Forced-Labor duties, FY2027 CBP user-fee floors (<span class="font-mono text-slate-200">CBP Dec. 26-14</span>, eff. Oct 1, 2026), 21% roll-width offcut waste, or 1.6-meter oversized air-tube freight.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+        <div class="oled-card p-5 border-t-2 border-t-slate-500">
+          <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400">China PET FOB (36 m²)</div>
+          <div class="font-mono text-3xl font-bold text-white mt-1.5 tabular-nums">$1,260</div>
+          <div class="text-[11px] text-slate-500 mt-1">$3.25/sf sticker • 21% roll waste</div>
+        </div>
+        <div class="oled-card p-5 border-t-2 border-t-pcoral">
+          <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-pcoral">Stacked Dec 2026 Duty</div>
+          <div class="font-mono text-3xl font-bold text-pcoral mt-1.5 tabular-nums">37.97–41.7%</div>
+          <div class="text-[11px] text-slate-500 mt-1">List 2/3 (25%) + Jul 2026 FL (12.5%)</div>
+        </div>
+        <div class="oled-card p-5 border-t-2 border-t-pmagenta">
+          <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-pmagenta">Landed China PET</div>
+          <div class="font-mono text-3xl font-bold text-white mt-1.5 tabular-nums">$2,048</div>
+          <div class="text-[11px] text-slate-500 mt-1">$6.40/net sf (9010.60) • up to $2,280</div>
+        </div>
+        <div class="oled-card p-5 border-t-2 border-t-pemerald">
+          <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-pemerald">Landed U.S. Lumen8 4L</div>
+          <div class="font-mono text-3xl font-bold text-pemerald mt-1.5 tabular-nums">$2,025</div>
+          <div class="text-[11px] text-pemerald/80 mt-1">$6.33/net sf • 0% tariff • 0 seams</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <div class="oled-card p-6 flex flex-col">
+          <div class="mb-3">
+            <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-pcoral">320 sq. ft. Net Span Cost Stack</span>
+            <h3 class="font-display text-lg font-semibold text-white mt-0.5">Domestic U.S. vs. Tariffed China PET Pathways</h3>
+          </div>
+          <div class="chart-container flex-grow">
+            <canvas id="tariffStackChart"></canvas>
+          </div>
+          <p class="text-xs text-slate-400 mt-3 leading-relaxed">
+            <strong class="text-white">Key Takeaway:</strong> Under <span class="font-mono text-slate-200">HTS 9010.60.00.00</span> imported film hits <strong>$2,048</strong>. Reclassified under <span class="font-mono text-slate-200">HTS 3920.62.00.90</span> it climbs to <strong>$2,130–$2,280</strong> ($2,240 midpoint)—exceeding U.S. Lumen8 4L ($2,025) <em>before</em> labor.
+          </p>
+        </div>
+
+        <div class="oled-card p-6 flex flex-col">
+          <div class="mb-3">
+            <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-ochill">Full Market Parity Audit</span>
+            <h3 class="font-display text-lg font-semibold text-white mt-0.5">Landed Material Cost per Net Square Foot</h3>
+          </div>
+          <div class="chart-container flex-grow">
+            <canvas id="landedSqftChart"></canvas>
+          </div>
+          <p class="text-xs text-slate-400 mt-3 leading-relaxed">
+            <strong class="text-white">Key Takeaway:</strong> Glimm Glassfire™ (EU 1.2 m web) lands at <strong class="text-white">$37.57/net sq. ft.</strong> and legacy 3M Vikuiti NOS runs <strong class="text-white">$44.22/net sq. ft.</strong>—versus <strong class="text-ochill">$6.33/net sq. ft.</strong> for U.S.-made PrismPixel.
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Section 301 Calculator -->
+      <div class="oled-card-deep p-6 border border-white/20">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-ochill">Interactive Estimator • Dec 2026 CBP Formula</span>
+            <h3 class="font-display text-lg font-semibold text-white mt-0.5">Live Section 301 Landed-Cost Calculator</h3>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="setCalcSqft(80)" data-sqft="80" class="preset-btn pp-btn px-2.5 py-1">80 sf</button>
+            <button type="button" onclick="setCalcSqft(320)" data-sqft="320" class="preset-btn pp-btn active px-2.5 py-1">320 sf</button>
+            <button type="button" onclick="setCalcSqft(640)" data-sqft="640" class="preset-btn pp-btn px-2.5 py-1">640 sf</button>
+            <button type="button" onclick="setCalcSqft(1280)" data-sqft="1280" class="preset-btn pp-btn px-2.5 py-1">1,280 sf</button>
+            <button type="button" onclick="setCalcSqft(2500)" data-sqft="2500" class="preset-btn pp-btn px-2.5 py-1">2,500 sf</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <label for="sqftSlider" class="text-xs font-mono uppercase tracking-wider text-slate-300">Net Glazing Span</label>
+              <span id="calcSqftReadout" class="font-mono text-base font-bold text-white border border-graphite bg-surface px-3 py-0.5 rounded-sm tabular-nums">320 sq. ft.</span>
+            </div>
+            <input type="range" id="sqftSlider" min="40" max="2560" step="20" value="320" class="w-full pp-slider cursor-pointer" oninput="updateTariffCalc(this.value)">
+            <div class="flex justify-between font-mono text-[10px] text-slate-600 tabular-nums">
+              <span>40 sf</span><span>640 sf</span><span>1,280 sf</span><span>2,560 sf</span>
+            </div>
+            <div id="calcVesselRec" class="bg-surface border border-graphite p-3 text-[11px] font-mono text-slate-300 rounded-sm">
+              Optimal U.S. Pack: <strong class="text-white">1× 4L Case</strong> ($1,980 + $45 freight)
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="oled-card p-3.5 border-t-2 border-t-pemerald">
+              <div class="font-mono text-[9px] font-bold uppercase tracking-wider text-pemerald">U.S. Lumen8 Landed</div>
+              <div id="calcLumenTotal" class="font-mono text-xl sm:text-2xl font-bold text-pemerald mt-1 tabular-nums">$2,025</div>
+              <div id="calcLumenPerSf" class="font-mono text-[10px] text-slate-500 mt-0.5 tabular-nums">$6.33 / net sf</div>
+            </div>
+            <div class="oled-card p-3.5 border-t-2 border-t-pmagenta">
+              <div class="font-mono text-[9px] font-bold uppercase tracking-wider text-pmagenta">HTS 9010.60 Landed</div>
+              <div id="calc9010Total" class="font-mono text-xl sm:text-2xl font-bold text-white mt-1 tabular-nums">$2,048</div>
+              <div id="calc9010PerSf" class="font-mono text-[10px] text-slate-500 mt-0.5 tabular-nums">$6.40 / net sf</div>
+            </div>
+            <div class="oled-card p-3.5 border-t-2 border-t-pcoral">
+              <div class="font-mono text-[9px] font-bold uppercase tracking-wider text-pcoral">HTS 3920.62 Mid</div>
+              <div id="calc3920Total" class="font-mono text-xl sm:text-2xl font-bold text-pcoral mt-1 tabular-nums">$2,240</div>
+              <div id="calc3920PerSf" class="font-mono text-[10px] text-slate-500 mt-0.5 tabular-nums">$7.00 / net sf</div>
+            </div>
+            <div class="oled-card p-3.5 border-t-2 border-t-ochill">
+              <div class="font-mono text-[9px] font-bold uppercase tracking-wider text-ochill">U.S. Dock Advantage</div>
+              <div id="calcDelta" class="font-mono text-xl sm:text-2xl font-bold text-pemerald mt-1 tabular-nums">+$215</div>
+              <div id="calcScrapeWarn" class="font-mono text-[10px] text-pcoral mt-0.5 tabular-nums">+$4,528 scrape risk</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: 5-YR TCO -->
+    <section id="tco" class="scroll-mt-20">
+      <div class="mb-8">
+        <div class="facia-eyebrow text-[11px] text-ochill mb-2">Section 03 <span class="text-graphite mx-2">|</span> Multi-Scale Lifecycle Economics</div>
+        <h2 class="facia-title text-2xl sm:text-4xl">5-Year TCO &amp; Margin: One PSA Failure Erases Import Profit</h2>
+        <div class="prismatic-rule-2 w-20 my-4"></div>
+        <p class="text-slate-300 text-sm sm:text-base max-w-4xl leading-relaxed">
+          Switch between the three commercial project scales below to examine how Day-1 hard costs, published liquid vessel tiers (<strong class="text-white">1L Flagship $595 • 4L Case $1,980</strong>), factory-coated lease-safe <strong class="text-white">BoPET</strong>, European <strong class="text-white">Glimm Glassfire™</strong>, and a single Year-3 scraping callback reshape both the client's 5-year TCO and the integrator's net P&amp;L.
+        </p>
+      </div>
+
+      <div class="oled-card p-4 mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 mr-1">Project Scale:</span>
+          <button type="button" onclick="selectScale(80)" id="btn-scale-80" class="pp-btn px-3.5 py-2">80 sq. ft. Boutique</button>
+          <button type="button" onclick="selectScale(320)" id="btn-scale-320" class="pp-btn active px-3.5 py-2">320 sq. ft. Atrium</button>
+          <button type="button" onclick="selectScale(1280)" id="btn-scale-1280" class="pp-btn px-3.5 py-2">1,280 sq. ft. Airport</button>
+        </div>
+        <div id="scaleVesselBadge" class="font-mono text-[11px] font-semibold px-3 py-1.5 bg-oled text-ochill border border-graphite rounded-sm">
+          Vessel: 1× 4-Liter Production Case ($1,980)
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+        <div class="oled-card p-5">
+          <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400">Glass™ Turnkey Bid</div>
+          <div id="kpi-glass-bid" class="font-mono text-3xl font-bold text-white mt-1.5 tabular-nums">$7,200</div>
+          <div id="kpi-glass-sub" class="text-[11px] text-slate-500 mt-1">Hard cost: $3,385 • DB Direct: $5,821</div>
+        </div>
+        <div class="oled-card p-5 border-b-2 border-b-pemerald">
+          <div class="font-mono text-[10px] uppercase tracking-wider text-pemerald">Glass™ 5-Yr Net Profit</div>
+          <div id="kpi-glass-net" class="font-mono text-3xl font-bold text-pemerald mt-1.5 tabular-nums">+$3,655</div>
+          <div id="kpi-glass-margin" class="text-[11px] text-slate-500 mt-1">50.8% net margin (after $160 QC)</div>
+        </div>
+        <div class="oled-card p-5 border-b-2 border-b-ochill">
+          <div class="font-mono text-[10px] uppercase tracking-wider text-ochill">BoPET 5-Yr Net Profit</div>
+          <div id="kpi-bopet-net" class="font-mono text-3xl font-bold text-ochill mt-1.5 tabular-nums">+$3,375</div>
+          <div id="kpi-bopet-sub" class="text-[11px] text-slate-500 mt-1">40.6% net • $8,320 bid • $0 scrape</div>
+        </div>
+        <div class="oled-card p-5 border-b-2 border-b-pcoral">
+          <div class="font-mono text-[10px] uppercase tracking-wider text-pcoral">China PET Yr-3 Loss</div>
+          <div id="kpi-china-net" class="font-mono text-3xl font-bold text-pcoral mt-1.5 tabular-nums">−$2,336</div>
+          <div id="kpi-china-sub" class="text-[11px] text-pcoral/80 mt-1">−$4,528 scrape + re-mount callback</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+        <div class="oled-card p-6 lg:col-span-7 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-ochill">Dynamic Estimator</span>
+              <h3 id="tcoChartTitle" class="font-display text-lg font-semibold text-white mt-0.5">320 sq. ft. Turnkey Bid vs. Integrator 5-Yr Net P&amp;L</h3>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="setTcoView('usd')" id="btn-view-usd" class="pp-btn active px-2.5 py-1">$ USD</button>
+              <button type="button" onclick="setTcoView('pct')" id="btn-view-pct" class="pp-btn px-2.5 py-1">Margin %</button>
+            </div>
+          </div>
+          <div class="chart-container-wide flex-grow">
+            <canvas id="dynamicTcoChart"></canvas>
+          </div>
+          <p id="tcoChartNote" class="text-xs text-slate-400 mt-3 leading-relaxed">
+            <strong class="text-white">Key Takeaway:</strong> At 320 sq. ft., PrismPixel Glass™ delivers <strong class="text-pemerald">+$3,655</strong> net profit (50.8%) and PrismPixel Glow™ delivers <strong class="text-pemerald">+$4,215</strong> (53.8%)—with zero vertical seams.
+          </p>
+        </div>
+
+        <div class="oled-card p-6 lg:col-span-5 flex flex-col">
+          <div class="mb-3">
+            <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-ochill">60-Month Lifecycle Reference (320 sq. ft.)</span>
+            <h3 class="font-display text-lg font-semibold text-white mt-0.5">Full 6-Option Installed 5-Year TCO</h3>
+          </div>
+          <div class="chart-container flex-grow">
+            <canvas id="lifecycleTcoChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="oled-card p-6 mb-6 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-pcoral">The Year-3 Inflection • 320 sq. ft. Cumulative Spend</span>
+            <h3 class="font-display text-lg font-semibold text-white mt-0.5">60-Month Cumulative Client TCO</h3>
+          </div>
+          <span class="font-mono text-[10px] font-bold px-2.5 py-1 bg-oled text-pcoral border border-pcoral/40 uppercase">Month 36 Jump: +$6,720</span>
+        </div>
+        <div class="chart-container-wide flex-grow">
+          <canvas id="cumulativeTcoChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Packaging Tier Pricing Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div class="oled-card p-4 text-center">
+          <div class="font-mono text-[10px] text-slate-400 uppercase tracking-wider">Eval Coupon Kit</div>
+          <div class="font-mono text-2xl font-bold text-white mt-1 tabular-nums">$29</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">4×6 in. Bench Trio</div>
+        </div>
+        <div class="oled-card p-4 text-center">
+          <div class="font-mono text-[10px] text-slate-400 uppercase tracking-wider">250 mL Studio</div>
+          <div class="font-mono text-2xl font-bold text-white mt-1 tabular-nums">$195</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">20 sq. ft. • $9.75/sf</div>
+        </div>
+        <div class="oled-card p-4 text-center">
+          <div class="font-mono text-[10px] text-slate-400 uppercase tracking-wider">500 mL Arch.</div>
+          <div class="font-mono text-2xl font-bold text-white mt-1 tabular-nums">$345</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">40 sq. ft. • $8.63/sf</div>
+        </div>
+        <div class="oled-card p-4 text-center">
+          <div class="font-mono text-[10px] text-ochill uppercase tracking-wider">1L Flagship</div>
+          <div class="font-mono text-2xl font-bold text-white mt-1 tabular-nums">$595</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">80 sq. ft. • $7.44/sf</div>
+        </div>
+        <div class="oled-card-deep p-4 text-center border border-white/40 col-span-2 sm:col-span-1">
+          <div class="font-mono text-[10px] text-ochill uppercase tracking-wider font-bold">4L Production Case</div>
+          <div class="font-mono text-2xl font-bold text-white mt-1 tabular-nums">$1,980</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">320 sq. ft. • $6.19/sf</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: LABOR -->
+    <section id="labor" class="scroll-mt-20">
+      <div class="mb-8">
+        <div class="facia-eyebrow text-[11px] text-ochill mb-2">Section 04 <span class="text-graphite mx-2">|</span> Regional Glazier &amp; Finishing Benchmarks</div>
+        <h2 class="facia-title text-2xl sm:text-4xl">2026 Wage Spreads Across Six Architectural Corridors</h2>
+        <div class="prismatic-rule-2 w-20 my-4"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="oled-card p-6 lg:col-span-7 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-ochill">SOC 47-2121 Benchmarks</span>
+              <h3 id="laborChartTitle" class="font-display text-lg font-semibold text-white mt-0.5">Union Total Package vs. BLS State Median Base ($/hr)</h3>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="setLaborView('rates')" id="btn-labor-rates" class="pp-btn active px-2.5 py-1">$/hr Rates</button>
+              <button type="button" onclick="setLaborView('project')" id="btn-labor-project" class="pp-btn px-2.5 py-1">320 sf Hard + Scrape</button>
+            </div>
+          </div>
+          <div class="chart-container-wide flex-grow">
+            <canvas id="laborChart"></canvas>
+          </div>
+          <p id="laborChartNote" class="text-xs text-slate-400 mt-3 leading-relaxed">
+            <strong class="text-white">Key Takeaway:</strong> NYC's <span class="font-mono text-slate-200">NY20260003</span> package hits <strong>$106.40/hr</strong>—2.19× Dallas's $48.54/hr typical union scale, amplifying the financial risk of baked-PSA scraping callbacks.
+          </p>
+        </div>
+
+        <div class="lg:col-span-5 space-y-2.5 min-w-0 font-mono">
+          <div class="oled-card p-4 border-l-2 border-l-white">
+            <div class="flex justify-between items-center text-xs"><strong class="font-sans text-white text-sm">New York City</strong><span class="text-white font-bold tabular-nums">$3,945 Hard</span></div>
+            <div class="grid grid-cols-3 gap-2 mt-2 text-[11px] text-slate-400 tabular-nums"><span>HVLP $5.50–6.50</span><span>BoPET $3.75–4.50</span><span class="text-pcoral">Scrape $3.50</span></div>
+          </div>
+          <div class="oled-card p-4 border-l-2 border-l-ochill">
+            <div class="flex justify-between items-center text-xs"><strong class="font-sans text-white text-sm">Los Angeles / SoCal</strong><span class="text-ochill font-bold tabular-nums">$3,905 Hard</span></div>
+            <div class="grid grid-cols-3 gap-2 mt-2 text-[11px] text-slate-400 tabular-nums"><span>HVLP $5.50–6.25</span><span>BoPET $3.50–4.25</span><span class="text-pcoral">Scrape $3.25</span></div>
+          </div>
+          <div class="oled-card p-4 border-l-2 border-l-slate-400">
+            <div class="flex justify-between items-center text-xs"><strong class="font-sans text-white text-sm">Chicago / Cook County</strong><span class="text-slate-200 font-bold tabular-nums">$3,745 Hard</span></div>
+            <div class="grid grid-cols-3 gap-2 mt-2 text-[11px] text-slate-400 tabular-nums"><span>HVLP $5.00–5.75</span><span>BoPET $3.25–3.75</span><span class="text-pcoral">Scrape $3.00</span></div>
+          </div>
+          <div class="oled-card p-4 border-l-2 border-l-pmagenta">
+            <div class="flex justify-between items-center text-xs"><strong class="font-sans text-white text-sm">Miami / South Florida</strong><span class="text-slate-200 font-bold tabular-nums">$3,465 Hard</span></div>
+            <div class="grid grid-cols-3 gap-2 mt-2 text-[11px] text-slate-400 tabular-nums"><span>HVLP $4.25–4.75</span><span>BoPET $2.75–3.25</span><span class="text-pcoral">Scrape $2.50</span></div>
+          </div>
+          <div class="oled-card p-4 border-l-2 border-l-pviolet">
+            <div class="flex justify-between items-center text-xs"><strong class="font-sans text-white text-sm">Dallas / Texas Corridor</strong><span class="text-slate-200 font-bold tabular-nums">$3,465 Hard</span></div>
+            <div class="grid grid-cols-3 gap-2 mt-2 text-[11px] text-slate-400 tabular-nums"><span>HVLP $4.25–4.75</span><span>BoPET $2.75–3.25</span><span class="text-pcoral">Scrape $2.50</span></div>
+          </div>
+          <div class="oled-card p-4 border-l-2 border-l-pemerald">
+            <div class="flex justify-between items-center text-xs"><strong class="font-sans text-white text-sm">Atlanta / Southeast</strong><span class="text-pemerald font-bold tabular-nums">$3,385 Hard</span></div>
+            <div class="grid grid-cols-3 gap-2 mt-2 text-[11px] text-slate-400 tabular-nums"><span>HVLP $4.00–4.50</span><span>BoPET $2.50–3.00</span><span class="text-pcoral">Scrape $2.25</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 05: IP & SPECS -->
+    <section id="governance" class="scroll-mt-20">
+      <div class="mb-8">
+        <div class="facia-eyebrow text-[11px] text-ochill mb-2">Section 05 <span class="text-graphite mx-2">|</span> Intercompany Firewall, IP Vault &amp; Building Codes</div>
+        <h2 class="facia-title text-2xl sm:text-4xl">Air-Gapped Manufacturing &amp; CSI MasterFormat Compliance</h2>
+        <div class="prismatic-rule-2 w-20 my-4"></div>
+      </div>
+
+      <div class="oled-card p-6 sm:p-8 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+          <div>
+            <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-ochill">Supply Chain &amp; Dual-Entity Channel Firewall</span>
+            <h3 class="font-display text-lg font-semibold text-white mt-0.5">Air-Gapped Tolling Architecture</h3>
+          </div>
+          <span class="font-mono text-[10px] uppercase tracking-wider px-3 py-1 bg-oled text-pcoral border border-pcoral/40">50% R&amp;D Retainer Credit Rule</span>
+        </div>
+
+        <div class="flex flex-col lg:flex-row items-stretch justify-between gap-4">
+          <div class="flex-1 oled-card-deep p-5 border border-graphite flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-[10px] text-slate-500 uppercase tracking-wider mb-1">Upstream Toll Node • PA</div>
+              <h4 class="font-display font-bold text-white text-base">Gellner Industrial</h4>
+              <p class="text-xs text-slate-400 mt-1.5">Hometown, PA • Particle-free waterborne cationic acrylic base resin <strong class="text-white">only</strong>.</p>
+            </div>
+            <div class="mt-4 font-mono text-[10px] text-slate-400 border-t border-graphite pt-2">Zero visibility into optical scatterers</div>
+          </div>
+
+          <div class="flex items-center justify-center shrink-0">
+            <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-pcoral border border-pcoral/40 bg-oled px-2.5 py-1">Air-Gap ⇄</span>
+          </div>
+
+          <div class="flex-1 oled-card-deep p-5 border border-ochill/60 flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-[10px] text-ochill uppercase tracking-wider mb-1">Tier-3 Sealed Vault • GA</div>
+              <h4 class="font-display font-bold text-white text-base">Lumen8 GA Lab</h4>
+              <p class="text-xs text-slate-300 mt-1.5">Charlie Buerger • Scatterer compounding, Batch COA &amp; 29 CFR 1910.1200(i) SDS Shield.</p>
+            </div>
+            <div class="mt-4 font-mono text-[10px] text-ochill border-t border-graphite pt-2">Sole Formulation IP Custodian</div>
+          </div>
+
+          <div class="flex items-center justify-center shrink-0">
+            <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-400 border border-graphite bg-oled px-2.5 py-1">Arm's-Length →</span>
+          </div>
+
+          <div class="flex-1 flex flex-col gap-3">
+            <div class="oled-card-deep p-4 border border-ochill/40 flex-1">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="font-mono text-[9px] uppercase tracking-wider text-ochill">Planar Glazing Channel</span>
+                <span class="font-mono text-[9px] bg-white text-black px-1.5 py-0.5 font-bold">LUMEN8</span>
+              </div>
+              <h4 class="font-display font-semibold text-white text-sm">Dominic Carini (Miami, FL)</h4>
+              <p class="text-[11px] text-slate-400 mt-1">Flat float-glass curtain walls, vitrines &amp; planar <span class="font-mono text-slate-300">BoPET</span> sheets.</p>
+            </div>
+            <div class="oled-card-deep p-4 border border-pmagenta/40 flex-1">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="font-mono text-[9px] uppercase tracking-wider text-pmagenta">3D Spatial Channel</span>
+                <span class="font-mono text-[9px] bg-white text-black px-1.5 py-0.5 font-bold">VOXEL WORX</span>
+              </div>
+              <h4 class="font-display font-semibold text-white text-sm">Michael Hyams (Austin, TX)</h4>
+              <p class="text-[11px] text-slate-400 mt-1">CNC curved-crease vaults, minimal-surface portals &amp; directional audio.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="oled-card p-5"><span class="font-mono text-[10px] font-bold text-ochill">CSI 11 52 13.19</span><h4 class="font-display font-semibold text-white text-sm mt-2">Rear Projection Screens</h4><p class="text-xs text-slate-400 mt-1">Primary AV equipment section replacing orphaned Vikuiti clauses.</p></div>
+        <div class="oled-card p-5"><span class="font-mono text-[10px] font-bold text-ochill">CSI 08 87 00</span><h4 class="font-display font-semibold text-white text-sm mt-2">Glazing Surface Films</h4><p class="text-xs text-slate-400 mt-1">Lease-reversible OPT-3 factory-coated BoPET with ASTM D3330 clean peel.</p></div>
+        <div class="oled-card p-5"><span class="font-mono text-[10px] font-bold text-ochill">CSI 09 96 00</span><h4 class="font-display font-semibold text-white text-sm mt-2">High-Perf. Coatings</h4><p class="text-xs text-slate-400 mt-1">Governs SOP-02 degreasing, 43 µm HVLP pass &amp; 24-hr witness coupon QA.</p></div>
+        <div class="oled-card p-5"><span class="font-mono text-[10px] font-bold text-ochill">CSI 27 41 16</span><h4 class="font-display font-semibold text-white text-sm mt-2">Integrated AV Systems</h4><p class="text-xs text-slate-400 mt-1">Coordinates 0.25:1–2.0:1 laser throw ratios &amp; dusk astronomical timers.</p></div>
+      </div>
+    </section>
+
+    <!-- SECTION 06: FIELD SOPS -->
+    <section id="field-sops" class="scroll-mt-20">
+      <div class="mb-8">
+        <div class="facia-eyebrow text-[11px] text-ochill mb-2">Section 06 <span class="text-graphite mx-2">|</span> Physical Bench-to-Facade Execution</div>
+        <h2 class="facia-title text-2xl sm:text-4xl">SOP-01 Evaluation Kit &amp; SOP-02 Four-Gate Protocol</h2>
+        <div class="prismatic-rule-2 w-20 my-4"></div>
+      </div>
+
+      <div class="oled-card p-6 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-ochill">SOP-02 Field Glazier Sequence</span>
+            <h3 class="font-display text-lg font-semibold text-white mt-0.5">Four-Gate Degreasing &amp; 43 µm HVLP Atomization</h3>
+          </div>
+          <span class="font-mono text-[10px] px-3 py-1 bg-oled border border-graphite text-slate-300">18–27°C • 40–65% RH • 24-HR CURE</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="oled-card-deep p-5 border-t-2 border-t-slate-400">
+            <div class="flex justify-between font-mono text-[10px] mb-2"><span class="text-white font-bold">GATE 01</span><span class="text-ochill">254 nm →</span></div>
+            <h4 class="font-display font-semibold text-white text-sm mb-1.5">Shortwave UV Tin-Scope</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Coat the non-fluorescing <strong class="text-white">air-side</strong>. Inspect IGU desiccant seals prior to prep.</p>
+          </div>
+          <div class="oled-card-deep p-5 border-t-2 border-t-ochill">
+            <div class="flex justify-between font-mono text-[10px] mb-2"><span class="text-white font-bold">GATE 02</span><span class="text-ochill">pH 10 →</span></div>
+            <h4 class="font-display font-semibold text-white text-sm mb-1.5">Alkaline Wash &amp; DI Flush</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Ammonia-free detergent (pH 9.5–10.5). Rinse with <strong class="text-white">ASTM D1193 DI water</strong>.</p>
+          </div>
+          <div class="oled-card-deep p-5 border-t-2 border-t-pemerald">
+            <div class="flex justify-between font-mono text-[10px] mb-2"><span class="text-white font-bold">GATE 03</span><span class="text-pemerald">PASS ✓ →</span></div>
+            <h4 class="font-display font-semibold text-white text-sm mb-1.5">ASTM F22-21 Water Break</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Proceed only upon an <strong class="text-white">unbroken continuous water sheet</strong> photographed for QA.</p>
+          </div>
+          <div class="oled-card-deep p-5 border-t-2 border-t-pmagenta">
+            <div class="flex justify-between font-mono text-[10px] mb-2"><span class="text-white font-bold">GATE 04</span><span class="text-pmagenta">5B QA</span></div>
+            <h4 class="font-display font-semibold text-white text-sm mb-1.5">99% IPA + 43 µm HVLP</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">1.0–1.2 mm tip, 18–24 PSI, 50% overlap. Verify <strong class="text-white">ASTM D3359 5B</strong> at 24 hrs.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="oled-card p-6 lg:col-span-5 flex flex-col">
+          <div class="mb-2">
+            <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-ochill">SOP-01 Unit Bill of Materials</span>
+            <h3 class="font-display text-lg font-semibold text-white mt-0.5">$29.00 Evaluation Kit Breakdown</h3>
+          </div>
+          <div class="chart-container-donut flex-grow">
+            <canvas id="kitBomChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 grid grid-cols-1 gap-4 min-w-0">
+          <div class="oled-card p-6">
+            <h3 class="font-display text-base font-semibold text-white mb-4">SOP-01 Tier-Sequenced Coupon Stack Order</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="oled-card-deep p-4">
+                <div class="font-mono text-[10px] text-ochill uppercase mb-2.5">Tiers 1–3 • 17 Kits (AV / Museums)</div>
+                <div class="space-y-1.5 font-mono text-[11px]">
+                  <div class="bg-surface border border-ochill/60 px-3 py-1.5 flex justify-between"><span class="text-white font-bold">1. TOP • Glass™</span><span class="text-slate-400">4×6 Float</span></div>
+                  <div class="bg-surface border border-graphite px-3 py-1.5 flex justify-between ml-2"><span class="text-slate-200">2. Glow™</span><span class="text-slate-500">3×5 LT-003</span></div>
+                  <div class="bg-surface border border-graphite px-3 py-1.5 flex justify-between ml-4"><span class="text-slate-200">3. BoPET</span><span class="text-slate-500">4×6 Peel</span></div>
+                </div>
+              </div>
+              <div class="oled-card-deep p-4">
+                <div class="font-mono text-[10px] text-pmagenta uppercase mb-2.5">Tiers 4–5 • 12 Kits (Lighting / Retail)</div>
+                <div class="space-y-1.5 font-mono text-[11px]">
+                  <div class="bg-surface border border-pmagenta/60 px-3 py-1.5 flex justify-between"><span class="text-white font-bold">1. TOP • BoPET</span><span class="text-slate-400">4×6 Peel</span></div>
+                  <div class="bg-surface border border-graphite px-3 py-1.5 flex justify-between ml-2"><span class="text-slate-200">2. Glass™</span><span class="text-slate-500">4×6 Float</span></div>
+                  <div class="bg-surface border border-graphite px-3 py-1.5 flex justify-between ml-4"><span class="text-slate-200">3. Glow™</span><span class="text-slate-500">3×5 LT-003</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="oled-card-deep p-6">
+            <h3 class="font-display text-base font-semibold text-white mb-3">SOP-03 Clean-Release &amp; 5-Second Table Demo</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="border border-graphite bg-surface p-3"><div class="font-mono text-[10px] text-ochill font-bold mb-1">SEC 0–1 • SIGHTLINE</div><p class="text-slate-400">Hold unlit Glass™ over 10-pt card in 300–500 lux room light.</p></div>
+              <div class="border border-graphite bg-surface p-3"><div class="font-mono text-[10px] text-white font-bold mb-1">SEC 2–3 • 35° GRAZE</div><p class="text-slate-400">Fire 1,000+ lm laser at 18 in. slant (10.3 in. rise, 14.7 in. run).</p></div>
+              <div class="border border-graphite bg-surface p-3"><div class="font-mono text-[10px] text-pemerald font-bold mb-1">SEC 4–5 • SQUEEGEE</div><p class="text-slate-400">Pull rubber squeegee across live image. BoPET peels clean at 90–180°.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 07: 90-DAY PLAN & CRM -->
+    <section id="rollout" class="scroll-mt-20">
+      <div class="mb-8">
+        <div class="facia-eyebrow text-[11px] text-ochill mb-2">Section 07 <span class="text-graphite mx-2">|</span> National Campaign &amp; Capital Scale-Up Triggers</div>
+        <h2 class="facia-title text-2xl sm:text-4xl">29-Firm Outreach &amp; 90-Day Manufacturing Roadmap</h2>
+        <div class="prismatic-rule-2 w-20 my-4"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+        <div class="oled-card p-6 lg:col-span-5 flex flex-col">
+          <div class="mb-3">
+            <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-ochill">Pipeline Composition</span>
+            <h3 class="font-display text-lg font-semibold text-white mt-0.5">29 Target Firms by Discipline &amp; Wave</h3>
+          </div>
+          <div class="chart-container flex-grow">
+            <canvas id="campaignChart"></canvas>
+          </div>
+        </div>
+
+        <div class="oled-card p-6 lg:col-span-7 flex flex-col justify-center space-y-4">
+          <div class="oled-card-deep p-4 border-l-2 border-l-ochill">
+            <div class="flex justify-between font-mono text-[10px] mb-1"><span class="text-ochill font-bold">PHASE 1 • DAYS 1–30</span><span class="text-slate-400">29/29 KITS DELIVERED</span></div>
+            <div class="text-sm font-semibold text-white">Wave 1 &amp; Wave 2 Drops + ATL / FL Ground Strikes</div>
+            <p class="text-xs text-slate-400 mt-1">13 W1 (FedEx 2Day) + 16 W2 (USPS Priority). Live demos: Newcomb &amp; Boyd, Oculus ATL, HLB Brickell, Kugler Ning, Electrosonic Orlando &amp; AVI-SPL Tampa.</p>
+          </div>
+          <div class="oled-card-deep p-4 border-l-2 border-l-pmagenta">
+            <div class="flex justify-between font-mono text-[10px] mb-1"><span class="text-pmagenta font-bold">PHASE 2 • DAYS 31–60</span><span class="text-white font-bold">TRIGGER 1: 1,000 SQ. FT.</span></div>
+            <div class="text-sm font-semibold text-white">CAD Audits, TX Strike &amp; 200L Gellner PA Resin PO</div>
+            <p class="text-xs text-slate-400 mt-1">48-hr redlined CAD ray-lane &amp; lux audits; WJHW &amp; Ford AV. Authorize 200 L Gellner PA base-resin batch.</p>
+          </div>
+          <div class="oled-card-deep p-4 border-l-2 border-l-pemerald">
+            <div class="flex justify-between font-mono text-[10px] mb-1"><span class="text-pemerald font-bold">PHASE 3 • DAYS 61–90</span><span class="text-white font-bold">TRIGGERS 2 &amp; 3: 3.5K / 10K SF</span></div>
+            <div class="text-sm font-semibold text-white">Cleanroom BoPET Roll Run, Master-Batch &amp; Voxel Worx</div>
+            <p class="text-xs text-slate-400 mt-1">Authorize 5,000 lin. ft. cleanroom BoPET run; initiate GA master-batch compounding + Voxel Worx 3D portal POs.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CRM Filter Directory -->
+      <div class="oled-card p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-ochill">Interactive CRM Snapshot • 29 Flagship Accounts</span>
+            <h3 class="font-display text-lg font-semibold text-white mt-0.5">National Account Directory Filter</h3>
+          </div>
+          <input type="text" id="firmSearch" placeholder="Search firm, contact, or city..." oninput="applyFirmFilters()" class="w-full sm:w-64 px-3 py-2 text-xs font-mono bg-oled text-white border border-graphite rounded-sm focus:outline-none focus:border-ochill placeholder:text-slate-600">
+        </div>
+        <div class="flex flex-wrap gap-1.5 mb-4" id="tierFilters">
+          <button type="button" onclick="filterFirms('all')" data-filter="all" class="tier-btn pp-btn active px-3 py-1.5">All (29)</button>
+          <button type="button" onclick="filterFirms('W1')" data-filter="W1" class="tier-btn pp-btn px-3 py-1.5">Wave 1 (13)</button>
+          <button type="button" onclick="filterFirms('W2')" data-filter="W2" class="tier-btn pp-btn px-3 py-1.5">Wave 2 (16)</button>
+          <button type="button" onclick="filterFirms('T1')" data-filter="T1" class="tier-btn pp-btn px-3 py-1.5">T1 AV Consult</button>
+          <button type="button" onclick="filterFirms('T2')" data-filter="T2" class="tier-btn pp-btn px-3 py-1.5">T2 Integrator</button>
+          <button type="button" onclick="filterFirms('T3')" data-filter="T3" class="tier-btn pp-btn px-3 py-1.5">T3 Museums</button>
+          <button type="button" onclick="filterFirms('T4')" data-filter="T4" class="tier-btn pp-btn px-3 py-1.5">T4 Lighting</button>
+          <button type="button" onclick="filterFirms('T5')" data-filter="T5" class="tier-btn pp-btn px-3 py-1.5">T5 Retail</button>
+        </div>
+        <div id="firmCountLabel" class="font-mono text-[10px] text-slate-500 uppercase tracking-wider mb-3">Showing 29 of 29 flagship accounts</div>
+        <div id="firmGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- 5-STEP CHECKLIST -->
+    <section class="oled-card-deep p-8 sm:p-10 border border-graphite">
+      <div class="text-center max-w-3xl mx-auto mb-6">
+        <span class="facia-eyebrow text-[10px] text-ochill">Empirical Verification Before Bid Lock</span>
+        <h2 class="facia-title text-2xl sm:text-3xl mt-2">5-Step Bench Validation Checklist</h2>
+        <div class="prismatic-rule-2 w-24 mx-auto my-4"></div>
+      </div>
+
+      <div class="max-w-xl mx-auto mb-6">
+        <div class="flex items-center justify-between text-[10px] font-mono mb-1.5">
+          <span class="text-slate-500 tracking-widest">BENCH READINESS PROGRESS</span>
+          <span id="checklistStatus" class="text-white font-bold">0 / 5 Completed</span>
+        </div>
+        <div class="w-full h-1 bg-graphite overflow-hidden">
+          <div id="checklistBar" class="h-full w-0 transition-all duration-300" style="background: linear-gradient(90deg, #00F0FF 0%, #10B981 100%);"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <button type="button" onclick="toggleCheckStep(this)" class="step-card text-left oled-card p-4 hover:border-white/50 transition cursor-pointer">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-[10px] text-ochill font-bold">STEP 01</span>
+            <span class="step-badge inline-flex items-center justify-center w-5 h-5 border border-graphite text-slate-400 text-[10px]">○</span>
+          </div>
+          <div class="font-display font-semibold text-sm text-white">Audit Duties</div>
+          <p class="text-[11px] text-slate-400 mt-1">Add 37.97%–41.7% Sec. 301 tariffs onto import roll quotes.</p>
+        </button>
+        <button type="button" onclick="toggleCheckStep(this)" class="step-card text-left oled-card p-4 hover:border-white/50 transition cursor-pointer">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-[10px] text-ochill font-bold">STEP 02</span>
+            <span class="step-badge inline-flex items-center justify-center w-5 h-5 border border-graphite text-slate-400 text-[10px]">○</span>
+          </div>
+          <div class="font-display font-semibold text-sm text-white">Log Glass Lux</div>
+          <p class="text-[11px] text-slate-400 mt-1">Confirm &lt;500 lux (Glass™) or &gt;800 lux (Glow™).</p>
+        </button>
+        <button type="button" onclick="toggleCheckStep(this)" class="step-card text-left oled-card p-4 hover:border-white/50 transition cursor-pointer">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-[10px] text-ochill font-bold">STEP 03</span>
+            <span class="step-badge inline-flex items-center justify-center w-5 h-5 border border-graphite text-slate-400 text-[10px]">○</span>
+          </div>
+          <div class="font-display font-semibold text-sm text-white">Align Laser</div>
+          <p class="text-[11px] text-slate-400 mt-1">Set 3,000–10,000 lm UST throw clearing 60–66 in. AFF.</p>
+        </button>
+        <button type="button" onclick="toggleCheckStep(this)" class="step-card text-left oled-card p-4 hover:border-white/50 transition cursor-pointer">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-[10px] text-ochill font-bold">STEP 04</span>
+            <span class="step-badge inline-flex items-center justify-center w-5 h-5 border border-graphite text-slate-400 text-[10px]">○</span>
+          </div>
+          <div class="font-display font-semibold text-sm text-white">Verify Lease</div>
+          <p class="text-[11px] text-slate-400 mt-1">Select covalent coat (SOP-02) vs. peel-clean BoPET (SOP-03).</p>
+        </button>
+        <button type="button" onclick="toggleCheckStep(this)" class="step-card text-left oled-card p-4 border-ochill/40 hover:border-white transition cursor-pointer">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-mono text-[10px] text-ochill font-bold">STEP 05</span>
+            <span class="step-badge inline-flex items-center justify-center w-5 h-5 border border-ochill/50 text-ochill text-[10px]">○</span>
+          </div>
+          <div class="font-display font-semibold text-sm text-white">Shoot Coupons</div>
+          <p class="text-[11px] text-slate-300 mt-1">Test $29 cured 4×6 in. panels directly on your bench.</p>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-void border-t border-graphite py-8 text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.14em]">
+      <span>PRISMPIXEL™ OLED MATTE (85 / 10 / 3 / 2) • LUMEN8 LABORATORIES INC.</span>
+      <span class="text-slate-400">charlesbuerger@gmail.com • prismpixelcreators.com</span>
+    </div>
+  </footer>
+  </div><!-- /#mainContent -->
+
+  <script>
+    function verifyPassword() {
+      const correctPassword = '00100';
+      const inputEl = document.getElementById('passwordInput');
+      const errorEl = document.getElementById('passwordError');
+      const gateEl = document.getElementById('passwordGate');
+      const mainEl = document.getElementById('mainContent');
+      const cardEl = document.getElementById('pgCard');
+
+      if (!inputEl || !gateEl || !mainEl) return;
+
+      if (inputEl.value.trim() === correctPassword) {
+        gateEl.classList.add('pg-hidden');
+        mainEl.classList.remove('pg-locked');
+        document.body.classList.remove('pg-scroll-lock');
+        if (errorEl) errorEl.textContent = '';
+        window.scrollTo(0, 0);
+        setTimeout(function() { window.dispatchEvent(new Event('resize')); }, 50);
+        setTimeout(function() { window.dispatchEvent(new Event('resize')); }, 250);
+      } else {
+        if (errorEl) errorEl.textContent = 'INVALID ACCESS CODE';
+        inputEl.value = '';
+        inputEl.focus();
+        if (cardEl) {
+          cardEl.classList.remove('pg-shake');
+          void cardEl.offsetWidth;
+          cardEl.classList.add('pg-shake');
+        }
+      }
+    }
+
+    // Global Chart.js OLED Matte Defaults
+    Chart.defaults.font.family = '"JetBrains Mono", monospace';
+    Chart.defaults.color = '#94A3B8';
+    Chart.defaults.borderColor = '#2A2A2A';
+
+    function wrapLabel(text, maxLen) {
+      var limit = maxLen || 16;
+      if (Array.isArray(text)) return text;
+      var str = String(text);
+      if (str.length <= limit) return str;
+      var words = str.split(' ');
+      var lines = [], current = '';
+      for (var i = 0; i < words.length; i++) {
+        var w = words[i];
+        if (!current) current = w;
+        else if ((current + ' ' + w).length <= limit) current += ' ' + w;
+        else { lines.push(current); current = w; }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function makeTooltipConfig(valueFormatter) {
+      return {
+        backgroundColor: '#000000',
+        titleColor: '#FFFFFF',
+        bodyColor: '#CBD5E1',
+        borderColor: '#00F0FF',
+        borderWidth: 1,
+        padding: 12,
+        cornerRadius: 2,
+        titleFont: { family: '"Montserrat", sans-serif', weight: '600', size: 12 },
+        bodyFont: { family: '"JetBrains Mono", monospace', size: 11 },
+        callbacks: {
+          title: function(tooltipItems) {
+            var label = tooltipItems[0].chart.data.labels[tooltipItems[0].dataIndex];
+            return Array.isArray(label) ? label.join(' ') : label;
+          },
+          label: function(ctx) {
+            if (typeof valueFormatter === 'function') return valueFormatter(ctx);
+            return (ctx.dataset.label ? ctx.dataset.label + ': ' : '') + ctx.parsed.y;
+          }
+        }
+      };
+    }
+
+    var barValueLabelsPlugin = {
+      id: 'barValueLabels',
+      afterDatasetsDraw: function(chart, args, pluginOptions) {
+        if (!pluginOptions || !pluginOptions.enabled) return;
+        var ctx = chart.ctx;
+        var isHorizontal = chart.options.indexAxis === 'y';
+        ctx.save();
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = pluginOptions.color || '#FFFFFF';
+        var fmt = pluginOptions.formatter || function(v) { return String(v); };
+        var datasetIndex = pluginOptions.datasetIndex !== undefined ? pluginOptions.datasetIndex : 0;
+        var meta = chart.getDatasetMeta(datasetIndex);
+        if (!meta || meta.hidden) { ctx.restore(); return; }
+        var dataArr = chart.data.datasets[datasetIndex].data;
+        for (var i = 0; i < meta.data.length; i++) {
+          var elem = meta.data[i], val = dataArr[i], labelStr = fmt(val, i);
+          if (isHorizontal) { ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(labelStr, elem.x + 6, elem.y); }
+          else { ctx.textAlign = 'center'; ctx.textBaseline = val >= 0 ? 'bottom' : 'top'; ctx.fillText(labelStr, elem.x, val >= 0 ? elem.y - 4 : elem.y + 4); }
+        }
+        ctx.restore();
+      }
+    };
+    Chart.register(barValueLabelsPlugin);
+
+    function fmtUsd(val) {
+      var n = Number(val);
+      return n < 0 ? '−$' + Math.abs(Math.round(n)).toLocaleString() : '$' + Math.round(n).toLocaleString();
+    }
+    function fmtSignedUsd(val) {
+      var n = Number(val);
+      if (n < 0) return '−$' + Math.abs(Math.round(n)).toLocaleString();
+      if (n > 0) return '+$' + Math.round(n).toLocaleString();
+      return '$0';
+    }
+
+    // Ray-Steering Simulator (OLED Matte)
+    var currentRayMode = 'glass', currentRayLux = 300, rayAnimFrame = null, rayVisible = true, rayPhase = 0;
+    var rayReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function updateRayStatusBadge() {
+      var badge = document.getElementById('rayStatusBadge');
+      if (!badge) return;
+      if (currentRayLux > 10000) {
+        badge.textContent = 'Active LED Zone';
+        badge.className = 'font-mono text-[10px] font-bold uppercase px-2.5 py-1 rounded-sm bg-oled text-pcoral border border-pcoral/50';
+      } else if (currentRayLux > 2500) {
+        badge.textContent = 'Dusk Timer / Shade';
+        badge.className = 'font-mono text-[10px] font-bold uppercase px-2.5 py-1 rounded-sm bg-oled text-pmagenta border border-pmagenta/50';
+      } else if (currentRayLux > 500) {
+        badge.textContent = currentRayMode === 'glow' ? 'Optimal Glow™ UST' : (currentRayMode === 'vikuiti' ? 'Glare + Clipping Risk' : 'Shift to Glow™ (>500 lux)');
+        badge.className = 'font-mono text-[10px] font-bold uppercase px-2.5 py-1 rounded-sm bg-oled ' + (currentRayMode === 'vikuiti' ? 'text-pcoral border border-pcoral/50' : 'text-pmagenta border border-pmagenta/50');
+      } else {
+        badge.textContent = currentRayMode === 'vikuiti' ? 'Hotspot + 62% Dark Tint' : (currentRayMode === 'glow' ? 'Valid Glow™ (Opaque)' : 'Optimal Glass™ Zone');
+        badge.className = 'font-mono text-[10px] font-bold uppercase px-2.5 py-1 rounded-sm bg-oled ' + (currentRayMode === 'vikuiti' ? 'text-pcoral border border-pcoral/50' : 'text-ochill border border-ochill/50');
+      }
+    }
+
+    function updateRayLux(val) {
+      currentRayLux = parseInt(val, 10) || 300;
+      document.getElementById('rayLuxReadout').textContent = currentRayLux.toLocaleString() + ' lux';
+      updateRayStatusBadge();
+      if (!rayVisible || rayReducedMotion) drawRayFrame();
+    }
+
+    function setRayMode(mode) {
+      currentRayMode = mode;
+      ['glass', 'glow', 'vikuiti'].forEach(function(m) {
+        document.getElementById('btn-ray-' + m).classList.toggle('active', m === mode);
+      });
+      var cap = document.getElementById('rayCaption');
+      if (mode === 'glass') cap.innerHTML = '<strong class="text-ochill">PrismPixel Glass™ (12–15 µm Covalent):</strong> Ambient daylight passes straight through uncollimated (85.6%–92.0% clear pass-through, ~4.2% haze), while steep 35° grazing laser beams undergo aperiodic sub-diffuse forward scattering across a ±57° (114°) viewing cone with &gt;99.0% central hotspot extinction.';
+      else if (mode === 'glow') cap.innerHTML = '<strong class="text-pmagenta">PrismPixel Glow™ (12–15 µm Volume Scatter):</strong> Engineered for &gt;800 lux bright atriums and steep 0.25:1 UST grazing throws (LT-003). Multiple elastic scattering events occlude rear clutter and depolarize RGB laser speckle.';
+      else cap.innerHTML = '<strong class="text-pcoral">Legacy 3M Vikuiti XRVS (~100 µm Microbeads + Black PVC):</strong> Carbon-black focal-pinhole baffles absorb 38% of daylight (62% dark tint), while steep UST rays clip laterally into opaque baffle walls and spike to a 3.7-gain central hotspot.';
+      updateRayStatusBadge();
+      if (!rayVisible || rayReducedMotion) drawRayFrame();
+    }
+
+    function drawRayFrame() {
+      var canvas = document.getElementById('rayCanvas');
+      if (!canvas) return;
+      var rect = canvas.parentElement.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = Math.max(300, Math.floor(rect.width)), h = Math.max(240, Math.floor(rect.height));
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
+      var ctx = canvas.getContext('2d');
+      ctx.save(); ctx.scale(dpr, dpr);
+
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, w, h);
+
+      var washNorm = Math.max(0, Math.min(1, (Math.log10(currentRayLux) - Math.log10(100)) / (Math.log10(15000) - Math.log10(100))));
+      if (washNorm > 0.08) {
+        var washAlpha = washNorm * (currentRayMode === 'glow' ? 0.1 : 0.22);
+        var grad = ctx.createLinearGradient(0, 0, w, 0);
+        grad.addColorStop(0, 'rgba(255, 255, 255, ' + (washAlpha * 0.4) + ')');
+        grad.addColorStop(1, 'rgba(255, 255, 255, ' + washAlpha + ')');
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+      }
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.04)'; ctx.lineWidth = 1;
+      for (var gx = 0; gx < w; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+      for (var gy = 0; gy < h; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+
+      var glassX = Math.floor(w * 0.48), glassW = 24, layerW = currentRayMode === 'vikuiti' ? 28 : 6, layerX = glassX + glassW;
+      ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(glassX, 34, glassW, h - 68);
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1; ctx.strokeRect(glassX, 34, glassW, h - 68);
+
+      if (currentRayMode === 'glass') {
+        ctx.fillStyle = 'rgba(0,240,255,0.5)'; ctx.fillRect(layerX, 34, layerW, h - 68);
+      } else if (currentRayMode === 'glow') {
+        ctx.fillStyle = 'rgba(181,43,101,0.75)'; ctx.fillRect(layerX, 34, layerW, h - 68);
+      } else {
+        ctx.fillStyle = '#111111'; ctx.fillRect(layerX, 34, layerW, h - 68);
+        ctx.strokeStyle = '#E63946'; ctx.strokeRect(layerX, 34, layerW, h - 68);
+        for (var m = 48; m < h - 42; m += 24) {
+          ctx.fillStyle = '#000000'; ctx.fillRect(layerX + 18, m - 11, 10, 18);
+          ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.arc(layerX + 10, m, 7, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      ctx.font = '600 9px "JetBrains Mono", monospace'; ctx.fillStyle = '#94A3B8'; ctx.textAlign = 'center';
+      ctx.fillText('FLOAT GLASS', glassX + glassW / 2, 22);
+      ctx.fillStyle = currentRayMode === 'vikuiti' ? '#E63946' : (currentRayMode === 'glow' ? '#B52B65' : '#00F0FF');
+      ctx.fillText(currentRayMode === 'vikuiti' ? '100µm PVC' : '12–15µm', layerX + layerW / 2, 22);
+
+      var projX = Math.floor(w * 0.14), projY = Math.floor(h * 0.24);
+      ctx.fillStyle = '#16181D'; ctx.fillRect(projX - 28, projY - 12, 42, 22);
+      ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1; ctx.strokeRect(projX - 28, projY - 12, 42, 22);
+      ctx.fillStyle = '#00F0FF'; ctx.fillRect(projX + 14, projY - 5, 5, 8);
+      ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'left'; ctx.fillText('35° UST LASER', projX - 28, projY - 18);
+
+      var hitX = layerX + layerW / 2, hitY = Math.floor(h * 0.56);
+      ctx.save(); ctx.setLineDash([7, 5]); ctx.lineDashOffset = -rayPhase * 1.4;
+      ctx.strokeStyle = '#00F0FF'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(projX + 19, projY - 1); ctx.lineTo(hitX, hitY); ctx.stroke(); ctx.restore();
+
+      var contrastFactor = currentRayLux > 10000 ? 0.42 : (currentRayLux > 2500 ? 0.65 : 1.0);
+      if (currentRayMode === 'glass') {
+        [-52, -32, -12, 8, 28, 48].forEach(function(ang) {
+          var rad = (ang * Math.PI) / 180, dist = w * 0.34;
+          ctx.save(); ctx.strokeStyle = 'rgba(0, 240, 255, ' + ((0.45 + 0.45 * Math.cos(rad)) * contrastFactor) + ')';
+          ctx.lineWidth = 1.8; ctx.setLineDash([6, 5]); ctx.lineDashOffset = -rayPhase * 1.2;
+          ctx.beginPath(); ctx.moveTo(layerX + layerW, hitY); ctx.lineTo(layerX + layerW + Math.cos(rad) * dist, hitY + Math.sin(rad) * dist * 0.72); ctx.stroke(); ctx.restore();
+        });
+        ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'left'; ctx.fillText('DAYLIGHT: 85.6–92% PASS-THROUGH', Math.floor(w * 0.08), Math.floor(h * 0.78) - 8);
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.moveTo(Math.floor(w * 0.08), Math.floor(h * 0.78)); ctx.lineTo(Math.floor(w * 0.9), Math.floor(h * 0.78)); ctx.stroke();
+        ctx.fillStyle = '#00F0FF'; ctx.textAlign = 'right'; ctx.fillText('±57° (114°) SMOOTH CONE', w - 18, Math.floor(h * 0.34));
+      } else if (currentRayMode === 'glow') {
+        [-68, -46, -24, 0, 24, 46, 68].forEach(function(ang) {
+          var rad = (ang * Math.PI) / 180, dist = w * 0.35;
+          ctx.save(); ctx.strokeStyle = 'rgba(181, 43, 101, ' + (0.9 * contrastFactor) + ')';
+          ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.lineDashOffset = -rayPhase * 1.1;
+          ctx.beginPath(); ctx.moveTo(layerX + layerW, hitY); ctx.lineTo(layerX + layerW + Math.cos(rad) * dist, hitY + Math.sin(rad) * dist * 0.72); ctx.stroke(); ctx.restore();
+        });
+        ctx.fillStyle = '#B52B65'; ctx.textAlign = 'left'; ctx.fillText('REAR CLUTTER OCCLUDED (>800 LUX)', Math.floor(w * 0.08), Math.floor(h * 0.78) - 8);
+        ctx.strokeStyle = 'rgba(181,43,101,0.6)'; ctx.beginPath(); ctx.moveTo(Math.floor(w * 0.08), Math.floor(h * 0.78)); ctx.lineTo(glassX - 2, Math.floor(h * 0.78)); ctx.stroke();
+      } else {
+        ctx.save(); ctx.strokeStyle = '#E63946'; ctx.lineWidth = 4; ctx.setLineDash([6, 4]); ctx.lineDashOffset = -rayPhase * 1.6;
+        ctx.beginPath(); ctx.moveTo(layerX + layerW, hitY); ctx.lineTo(w - 28, hitY + 34); ctx.stroke(); ctx.restore();
+        ctx.fillStyle = '#E63946'; ctx.textAlign = 'right'; ctx.fillText('3.7-GAIN AXIAL HOTSPOT SPIKE', w - 18, Math.floor(h * 0.34));
+      }
+
+      ctx.fillStyle = '#64748B'; ctx.textAlign = 'center';
+      ctx.fillText('PROJECTOR SIDE', w * 0.24, h - 12);
+      ctx.fillText('VIEWER SIDE • ' + currentRayLux.toLocaleString() + ' LUX', w * 0.76, h - 12);
+      ctx.restore();
+    }
+
+    function loopRaySimulation() {
+      drawRayFrame();
+      if (rayVisible && !rayReducedMotion) { rayPhase = (rayPhase + 0.85) % 1000; rayAnimFrame = window.requestAnimationFrame(loopRaySimulation); }
+      else rayAnimFrame = null;
+    }
+
+    function initRayObserver() {
+      var canvas = document.getElementById('rayCanvas');
+      if (!canvas || !('IntersectionObserver' in window)) { loopRaySimulation(); return; }
+      new IntersectionObserver(function(entries) {
+        rayVisible = entries[0].isIntersecting;
+        if (rayVisible && !rayAnimFrame && !rayReducedMotion) loopRaySimulation();
+        else if (!rayVisible && rayAnimFrame) { window.cancelAnimationFrame(rayAnimFrame); rayAnimFrame = null; }
+      }, { threshold: 0.05 }).observe(canvas);
+      drawRayFrame();
+    }
+
+    // 2D Lux Matrix & 3D Plotly WebGL
+    var envMetrics = { padL: 62, padR: 22, padT: 26, padB: 42 }, logMinLux = Math.log10(50), logMaxLux = Math.log10(30000);
+    var activeEnvView = '2d', activeSurfaceModel = 'glass', plotlyRendered = false;
+
+    function classifyEnvelope(lux, angleAbs) {
+      if (lux <= 500 && angleAbs <= 57) return { zone: 'PrismPixel Glass™ Optimal', color: '#00F0FF', desc: 'Clear 85.6–92% daylight sightlines with smooth ±57° projection.' };
+      if (lux <= 2500 && angleAbs <= 70) return { zone: 'PrismPixel Glow™ UST Zone', color: '#6D2891', desc: 'High-luminance volume scatter occludes rear clutter up to ~2,500 lux.' };
+      if (lux <= 10000) return { zone: 'Dusk Timer / Architectural Shade', color: '#B52B65', desc: 'Add overhang shading or astronomical dusk scheduling.' };
+      return { zone: 'Active High-Nit LED Zone', color: '#E63946', desc: 'Midday direct sun (>10,000 lux) washes out passive projection.' };
+    }
+
+    function drawEnvelopeHeatmap() {
+      var canvas = document.getElementById('envelopeCanvas');
+      if (!canvas) return;
+      var rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width < 20) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(300, Math.floor(rect.width)), h = Math.max(240, Math.floor(rect.height));
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
+      var ctx = canvas.getContext('2d'); ctx.save(); ctx.scale(dpr, dpr);
+      ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, w, h);
+
+      var pw = w - envMetrics.padL - envMetrics.padR, ph = h - envMetrics.padT - envMetrics.padB;
+      function luxToX(lux) { return envMetrics.padL + ((Math.log10(lux) - logMinLux) / (logMaxLux - logMinLux)) * pw; }
+      function angleToY(a) { return envMetrics.padT + ((75 - a) / 150) * ph; }
+
+      ctx.fillStyle = 'rgba(230,57,70,0.42)'; ctx.fillRect(envMetrics.padL, envMetrics.padT, pw, ph);
+      var x10k = luxToX(10000); ctx.fillStyle = 'rgba(181,43,101,0.52)'; ctx.fillRect(envMetrics.padL, envMetrics.padT, x10k - envMetrics.padL, ph);
+      var x2500 = luxToX(2500); ctx.fillStyle = 'rgba(109,40,145,0.68)'; ctx.fillRect(envMetrics.padL, angleToY(70), x2500 - envMetrics.padL, angleToY(-70) - angleToY(70));
+      var x500 = luxToX(500); ctx.fillStyle = 'rgba(0,212,255,0.72)'; ctx.fillRect(envMetrics.padL, angleToY(57), x500 - envMetrics.padL, angleToY(-57) - angleToY(57));
+
+      [50, 100, 300, 500, 1000, 2500, 5000, 10000, 30000].forEach(function(lx) {
+        var tx = luxToX(lx);
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.beginPath(); ctx.moveTo(tx, envMetrics.padT); ctx.lineTo(tx, envMetrics.padT + ph); ctx.stroke();
+        ctx.fillStyle = '#94A3B8'; ctx.font = '600 9px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+        ctx.fillText(lx >= 1000 ? (lx/1000) + 'k' : String(lx), tx, envMetrics.padT + ph + 15);
+      });
+      [-75, -57, -30, 0, 30, 57, 75].forEach(function(ang) {
+        var ty = angleToY(ang);
+        ctx.strokeStyle = ang === 0 ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.12)';
+        ctx.beginPath(); ctx.moveTo(envMetrics.padL, ty); ctx.lineTo(envMetrics.padL + pw, ty); ctx.stroke();
+        ctx.fillStyle = '#94A3B8'; ctx.textAlign = 'right'; ctx.fillText((ang > 0 ? '+' : '') + ang + '°', envMetrics.padL - 8, ty + 3);
+      });
+      ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1; ctx.strokeRect(envMetrics.padL, envMetrics.padT, pw, ph);
+      ctx.font = '700 10px "Montserrat", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#000000';
+      ctx.fillText('GLASS™', (envMetrics.padL + x500) / 2, angleToY(4));
+      ctx.fillStyle = '#FFFFFF'; ctx.fillText('GLOW™', (x500 + x2500) / 2, angleToY(4));
+      if ((x10k - x2500) > 66) ctx.fillText('DUSK / SHADE', (x2500 + x10k) / 2, angleToY(4));
+      if ((envMetrics.padL + pw - x10k) > 54) ctx.fillText('ACTIVE LED', (x10k + envMetrics.padL + pw) / 2, angleToY(4));
+      ctx.restore();
+    }
+
+    function bindEnvelopeInteraction() {
+      var canvas = document.getElementById('envelopeCanvas'), tip = document.getElementById('envTooltip');
+      if (!canvas || !tip) return;
+      function handlePoint(clientX, clientY) {
+        var rect = canvas.getBoundingClientRect(), x = clientX - rect.left, y = clientY - rect.top;
+        var pw = rect.width - envMetrics.padL - envMetrics.padR, ph = rect.height - envMetrics.padT - envMetrics.padB;
+        if (x < envMetrics.padL || x > envMetrics.padL + pw || y < envMetrics.padT || y > envMetrics.padT + ph) { tip.classList.add('hidden'); return; }
+        var lux = Math.round(Math.pow(10, logMinLux + ((x - envMetrics.padL) / pw) * (logMaxLux - logMinLux)));
+        var angle = Math.round(75 - ((y - envMetrics.padT) / ph) * 150);
+        var info = classifyEnvelope(lux, Math.abs(angle));
+        tip.innerHTML = '<div class="font-mono font-bold text-[10px]" style="color:' + info.color + '">' + info.zone + '</div><div class="font-mono text-[11px] text-white mt-0.5">' + lux.toLocaleString() + ' lux • ' + (angle > 0 ? '+' : '') + angle + '°</div><div class="text-[10px] text-slate-300 mt-1">' + info.desc + '</div>';
+        tip.classList.remove('hidden');
+        tip.style.left = Math.min(rect.width - 245, Math.max(8, x + 14)) + 'px';
+        tip.style.top = Math.max(8, Math.min(rect.height - 90, y - 36)) + 'px';
+      }
+      canvas.addEventListener('mousemove', function(e) { handlePoint(e.clientX, e.clientY); });
+      canvas.addEventListener('mouseleave', function() { tip.classList.add('hidden'); });
+    }
+
+    function renderPlotlySurface(model) {
+      var target = document.getElementById('plotlyOpticalSurface');
+      if (!target || typeof Plotly === 'undefined') return;
+      var angles = [-75, -60, -57, -40, -20, 0, 20, 40, 57, 60, 75];
+      var luxVals = [50, 120, 300, 500, 1000, 2500, 5000, 10000, 20000, 30000];
+      var baseGlass = [0.55, 0.78, 0.84, 1.05, 1.24, 1.32, 1.24, 1.05, 0.84, 0.78, 0.55];
+      var baseGlow = [0.78, 0.89, 0.91, 0.98, 1.05, 1.08, 1.05, 0.98, 0.91, 0.89, 0.78];
+      var baseVik = [0.18, 0.34, 0.40, 0.85, 2.05, 3.70, 2.05, 0.85, 0.40, 0.34, 0.18];
+      var zRows = luxVals.map(function(lux) {
+        var att = model === 'glass' ? (lux <= 500 ? 1 : Math.max(0.18, 1 - 0.48 * (Math.log10(lux) - Math.log10(500)))) : (model === 'glow' ? (lux <= 2500 ? 1 : Math.max(0.26, 1 - 0.52 * (Math.log10(lux) - Math.log10(2500)))) : (lux <= 300 ? 1 : Math.max(0.2, 1 - 0.36 * (Math.log10(lux) - Math.log10(300)))));
+        var src = model === 'glass' ? baseGlass : (model === 'glow' ? baseGlow : baseVik);
+        return src.map(function(v) { return Number((v * att).toFixed(2)); });
+      });
+      var cs = model === 'glass' ? [[0, '#000000'], [0.4, '#6D2891'], [0.75, '#00D4FF'], [1, '#FFFFFF']] : (model === 'glow' ? [[0, '#000000'], [0.5, '#6D2891'], [0.85, '#B52B65'], [1, '#00F0FF']] : [[0, '#16181D'], [0.5, '#B52B65'], [1, '#E63946']]);
+      Plotly.react(target, [{ type: 'surface', x: angles, y: luxVals.map(Math.log10), z: zRows, colorscale: cs, showscale: true, colorbar: { tickfont: { color: '#94A3B8', size: 10 }, thickness: 10 } }], {
+        paper_bgcolor: '#000000', plot_bgcolor: '#000000', margin: { l: 0, r: 10, t: 10, b: 0 }, font: { family: '"JetBrains Mono", monospace', color: '#94A3B8', size: 10 },
+        scene: { bgcolor: '#000000', xaxis: { title: 'Angle (°)', gridcolor: '#2A2A2A' }, yaxis: { title: 'Lux (log)', gridcolor: '#2A2A2A', tickvals: [Math.log10(50), Math.log10(500), Math.log10(2500), Math.log10(10000), Math.log10(30000)], ticktext: ['50', '500', '2.5k', '10k', '30k'] }, zaxis: { title: 'Gain (×)', gridcolor: '#2A2A2A' } }
+      }, { displayModeBar: false, responsive: true });
+      plotlyRendered = true;
+    }
+
+    function setEnvView(mode) {
+      activeEnvView = mode;
+      document.getElementById('btn-env-2d').classList.toggle('active', mode === '2d');
+      document.getElementById('btn-env-3d').classList.toggle('active', mode === '3d');
+      document.getElementById('env2dWrapper').classList.toggle('hidden', mode !== '2d');
+      document.getElementById('env3dWrapper').classList.toggle('hidden', mode !== '3d');
+      if (mode === '3d') renderPlotlySurface(activeSurfaceModel); else drawEnvelopeHeatmap();
+    }
+    function setSurfaceModel(model) {
+      activeSurfaceModel = model;
+      ['glass', 'glow', 'vikuiti'].forEach(function(m) { document.getElementById('btn-surf-' + m).classList.toggle('active', m === model); });
+      renderPlotlySurface(model);
+    }
+
+    // Charts (OLED Matte Styling)
+    var gridOpts = { color: '#2A2A2A', borderDash: [3, 4] };
+
+    new Chart(document.getElementById('opticalRadarChart'), {
+      type: 'radar',
+      data: {
+        labels: [wrapLabel('Daylight Clarity'), wrapLabel('Hotspot Control'), wrapLabel('UST Grazing Fit'), wrapLabel('Seamless Span'), wrapLabel('Bond & Lease Safety'), wrapLabel('Tariff & Supply')],
+        datasets: [
+          { label: 'PrismPixel Glass™', data: [95, 99, 90, 100, 96, 100], borderColor: '#00F0FF', backgroundColor: 'rgba(0,240,255,0.14)', borderWidth: 2, pointBackgroundColor: '#00F0FF' },
+          { label: 'PrismPixel Glow™', data: [20, 98, 99, 98, 96, 100], borderColor: '#B52B65', backgroundColor: 'rgba(181,43,101,0.12)', borderWidth: 2, pointBackgroundColor: '#B52B65' },
+          { label: '3M Vikuiti NOS', data: [55, 22, 20, 35, 20, 12], borderColor: '#E63946', backgroundColor: 'rgba(230,57,70,0.06)', borderWidth: 1.5, borderDash: [4, 4] },
+          { label: 'China $35/m² PET', data: [78, 45, 42, 35, 25, 38], borderColor: '#64748B', backgroundColor: 'rgba(100,116,139,0.06)', borderWidth: 1.5 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { r: { min: 0, max: 100, ticks: { display: false }, grid: { color: '#2A2A2A' }, angleLines: { color: '#2A2A2A' }, pointLabels: { color: '#FFFFFF', font: { size: 10 } } } }, plugins: { legend: { position: 'bottom', labels: { color: '#CBD5E1', boxWidth: 10, font: { size: 10 } } }, tooltip: makeTooltipConfig(function(ctx) { return ctx.dataset.label + ': ' + ctx.parsed.r + ' / 100'; }) } }
+    });
+
+    new Chart(document.getElementById('gainCurveChart'), {
+      type: 'line',
+      data: {
+        labels: [-75, -60, -57, -40, -20, 0, 20, 40, 57, 60, 75].map(function(a) { return (a > 0 ? '+' : '') + a + '°'; }),
+        datasets: [
+          { label: 'Legacy 3M Vikuiti (3.7 Peak)', data: [0.18, 0.34, 0.40, 0.85, 2.05, 3.70, 2.05, 0.85, 0.40, 0.34, 0.18], borderColor: '#E63946', backgroundColor: 'rgba(230,57,70,0.08)', borderWidth: 2, borderDash: [5, 4], tension: 0.35, fill: true },
+          { label: 'PrismPixel Glass™ (±57°)', data: [0.55, 0.78, 0.84, 1.05, 1.24, 1.32, 1.24, 1.05, 0.84, 0.78, 0.55], borderColor: '#00F0FF', backgroundColor: 'rgba(0,240,255,0.1)', borderWidth: 2.5, tension: 0.35, fill: true },
+          { label: 'PrismPixel Glow™', data: [0.78, 0.89, 0.91, 0.98, 1.05, 1.08, 1.05, 0.98, 0.91, 0.89, 0.78], borderColor: '#B52B65', backgroundColor: 'rgba(181,43,101,0.08)', borderWidth: 2, tension: 0.35, fill: true },
+          { label: 'Hotspot Threshold (1.8)', data: [1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8], borderColor: '#FFFFFF', borderWidth: 1, borderDash: [3, 4], pointRadius: 0, fill: false }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: { y: { beginAtZero: true, max: 4.0, grid: gridOpts }, x: { grid: { display: false } } }, plugins: { legend: { position: 'bottom', labels: { color: '#CBD5E1', boxWidth: 10, font: { size: 10 } } }, tooltip: makeTooltipConfig(function(ctx) { return ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(2) + '×'; }) } }
+    });
+
+    new Chart(document.getElementById('tariffStackChart'), {
+      type: 'bar',
+      data: {
+        labels: [wrapLabel('Lumen8 4L Case (U.S.)'), wrapLabel('China PET (9010.60)'), wrapLabel('China PET (3920.62 mid)')],
+        datasets: [
+          { label: 'Material / FOB', data: [1980, 1260, 1260], backgroundColor: '#FFFFFF' },
+          { label: 'Sec. 301 & Base Duty', data: [0, 472, 525], backgroundColor: '#E63946' },
+          { label: 'CBP Fees & Broker', data: [0, 6, 145], backgroundColor: '#B52B65' },
+          { label: 'Freight / Air Tube', data: [45, 310, 310], backgroundColor: '#00D4FF' }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, max: 2600, grid: gridOpts, ticks: { callback: function(v) { return '$' + v.toLocaleString(); } } } }, plugins: { legend: { position: 'bottom', labels: { color: '#CBD5E1', boxWidth: 10, font: { size: 10 } } }, tooltip: makeTooltipConfig(function(ctx) { return ctx.dataset.label + ': ' + fmtUsd(ctx.parsed.y); }) } }
+    });
+
+    new Chart(document.getElementById('landedSqftChart'), {
+      type: 'bar',
+      data: {
+        labels: [wrapLabel('Lumen8 4L (U.S.)'), wrapLabel('China PET (9010.60)'), wrapLabel('China PET (3920.62)'), wrapLabel('Glimm Glassfire (EU)'), wrapLabel('3M Vikuiti NOS')],
+        datasets: [{ label: '$ / Net sq. ft.', data: [6.33, 6.40, 7.00, 37.57, 44.22], backgroundColor: ['#10B981', '#B52B65', '#E63946', '#64748B', '#334155'] }]
+      },
+      options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { beginAtZero: true, max: 56, grid: gridOpts, ticks: { callback: function(v) { return '$' + v; } } }, y: { grid: { display: false } } }, plugins: { legend: { display: false }, barValueLabels: { enabled: true, color: '#FFFFFF', formatter: function(v) { return '$' + v.toFixed(2); } }, tooltip: makeTooltipConfig(function(ctx) { return '$' + ctx.parsed.x.toFixed(2) + ' / net sq. ft.'; }) } }
+    });
+
+    function bestLumenPack(sqft) {
+      var n4 = Math.floor(sqft / 320), rem = sqft - n4 * 320, cost = n4 * 1980, parts = [];
+      if (n4 > 0) parts.push(n4 + '× 4L');
+      if (rem > 0) {
+        if (rem > 240) { cost += 1980; n4 += 1; parts = [n4 + '× 4L']; }
+        else {
+          var n1 = Math.floor(rem / 80), r1 = rem - n1 * 80;
+          if (r1 > 60) { n1 += 1; r1 = 0; }
+          cost += n1 * 595; if (n1 > 0) parts.push(n1 + '× 1L');
+          if (r1 > 0) { if (r1 <= 20) { cost += 195; parts.push('1× 250mL'); } else if (r1 <= 40) { cost += 345; parts.push('1× 500mL'); } else { cost += 595; parts.push('1× 1L'); } }
+        }
+      }
+      var ship = n4 >= 1 ? (45 + Math.max(0, n4 - 1) * 25) : 28;
+      if (sqft <= 40) ship = 22; if (sqft <= 20) ship = 18;
+      return { mat: cost, ship: ship, total: cost + ship, desc: parts.join(' + ') };
+    }
+
+    function updateTariffCalc(rawVal) {
+      var sqft = parseInt(rawVal, 10) || 320;
+      document.getElementById('sqftSlider').value = sqft;
+      document.getElementById('calcSqftReadout').textContent = sqft.toLocaleString() + ' sq. ft.';
+      document.querySelectorAll('.preset-btn').forEach(function(b) { b.classList.toggle('active', parseInt(b.getAttribute('data-sqft'), 10) === sqft); });
+      var pack = bestLumenPack(sqft), fob = (sqft / 320) * 1260, tube = Math.round(165 + sqft * 0.453125);
+      var total9010 = Math.round(fob + fob * 0.375 + (fob >= 2500 ? Math.min(670.86, Math.max(34.58, fob * 0.003464)) + fob * 0.00125 : fob * 0.004714) + tube);
+      var total3920 = Math.round(fob + fob * 0.417 + Math.min(670.86, Math.max(34.58, fob * 0.003464)) + 110 + tube);
+      var delta = total3920 - pack.total;
+      document.getElementById('calcVesselRec').innerHTML = 'Optimal U.S. Pack: <strong class="text-white">' + pack.desc + '</strong> (' + fmtUsd(pack.mat) + ' + ' + fmtUsd(pack.ship) + ' freight)';
+      document.getElementById('calcLumenTotal').textContent = fmtUsd(pack.total);
+      document.getElementById('calcLumenPerSf').textContent = '$' + (pack.total / sqft).toFixed(2) + ' / net sf';
+      document.getElementById('calc9010Total').textContent = fmtUsd(total9010);
+      document.getElementById('calc9010PerSf').textContent = '$' + (total9010 / sqft).toFixed(2) + ' / net sf';
+      document.getElementById('calc3920Total').textContent = fmtUsd(total3920);
+      document.getElementById('calc3920PerSf').textContent = '$' + (total3920 / sqft).toFixed(2) + ' / net sf';
+      document.getElementById('calcDelta').textContent = fmtSignedUsd(delta);
+      document.getElementById('calcScrapeWarn').textContent = '+' + fmtUsd(Math.round(sqft * 14.15)) + ' Yr-3 scrape risk';
+    }
+    function setCalcSqft(val) { updateTariffCalc(val); }
+
+    var scaleData = {
+      80: { vessel: 'Vessel: 1× 1-Liter Flagship Vessel ($595)', glassBid: '$1,800', glassSub: 'Hard cost: $960 • DB Direct: $1,580', glassNet: '+$800', glassMargin: '44.4% net (after $40 QC)', bopetNet: '+$825', bopetSub: '39.7% net • $2,080 bid', chinaNet: '−$932', chinaSub: '−$1,371 Yr-3 scrape', titleUsd: '80 sq. ft. Turnkey Bid vs. 5-Yr Net P&L', titlePct: '80 sq. ft. 5-Yr Net Margin (%)', note: '<strong class="text-white">Key Takeaway:</strong> Fixed air-tube charges crush small-scale imports; domestic 1L Glass™ delivers <strong>+$800 net</strong>.', labels: ['Glass™ (1L)', 'Coated BoPET', 'China PET (Yr-3)'], bids: [1800, 2080, 1560], profits: [800, 825, -932], marginNums: [44.4, 39.7, -59.7], margins: ['44.4%', '39.7%', '−59.7%'] },
+      320: { vessel: 'Vessel: 1× 4-Liter Production Case ($1,980)', glassBid: '$7,200', glassSub: 'Hard cost: $3,385 • DB Direct: $5,821', glassNet: '+$3,655', glassMargin: '50.8% net margin (after $160 QC)', bopetNet: '+$3,375', bopetSub: '40.6% net • $8,320 bid', chinaNet: '−$2,336', chinaSub: '−$4,528 scrape + re-mount', titleUsd: '320 sq. ft. Turnkey Bid vs. 5-Yr Net P&L', titlePct: '320 sq. ft. 5-Yr Net Margin (%)', note: '<strong class="text-white">Key Takeaway:</strong> At 320 sq. ft., Glass™ delivers <strong class="text-pemerald">+$3,655</strong> net (50.8%) and Glow™ <strong class="text-pemerald">+$4,215</strong> (53.8%).', labels: ['Glass™ (4L)', 'Glow™ (4L)', 'BoPET', 'Glimm (EU)', 'China PET'], bids: [7200, 7840, 8320, 17920, 5920], profits: [3655, 4215, 3375, 3418, -2336], marginNums: [50.8, 53.8, 40.6, 19.1, -39.5], margins: ['50.8%', '53.8%', '40.6%', '19.1%', '−39.5%'] },
+      1280: { vessel: 'Vessel: 4× 4-Liter Production Cases ($7,920)', glassBid: '$28,800', glassSub: 'Hard cost: $13,460 • DB Direct: $23,380', glassNet: '+$14,940', glassMargin: '51.9% net margin (after $400 QC)', bopetNet: '+$14,260', bopetSub: '42.8% net • $33,280 bid', chinaNet: '−$8,810', chinaSub: '−$17,845 Yr-3 scrape', titleUsd: '1,280 sq. ft. Turnkey Bid vs. 5-Yr Net P&L', titlePct: '1,280 sq. ft. 5-Yr Net Margin (%)', note: '<strong class="text-white">Key Takeaway:</strong> Four domestic 4L cases earn <strong class="text-pemerald">+$14,940</strong> net (51.9%) on monolithic airport glazing.', labels: ['Glass™ (4×4L)', 'BoPET Lot', 'China PET (Yr-3)'], bids: [28800, 33280, 23680], profits: [14940, 14260, -8810], marginNums: [51.9, 42.8, -37.2], margins: ['51.9%', '42.8%', '−37.2%'] }
+    };
+    var activeScale = 320, activeTcoView = 'usd';
+    var dynamicTcoChart = new Chart(document.getElementById('dynamicTcoChart'), {
+      type: 'bar',
+      data: { labels: scaleData[320].labels, datasets: [{ label: 'Client Bid ($)', data: scaleData[320].bids, backgroundColor: '#00D4FF' }, { label: '5-Yr Net Profit / Loss ($)', data: scaleData[320].profits, backgroundColor: scaleData[320].profits.map(function(v) { return v >= 0 ? '#10B981' : '#E63946'; }) }] },
+      options: { responsive: true, maintainAspectRatio: false, scales: { x: { grid: { display: false } }, y: { grid: gridOpts, ticks: { callback: function(v) { return fmtUsd(v); } } } }, plugins: { legend: { position: 'bottom', labels: { color: '#CBD5E1', boxWidth: 10, font: { size: 10 } } }, barValueLabels: { enabled: false, color: '#FFFFFF', formatter: function(v) { return (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%'; } }, tooltip: makeTooltipConfig(function(ctx) { return activeTcoView === 'pct' ? ctx.parsed.y.toFixed(1) + '%' : fmtSignedUsd(ctx.parsed.y); }) } }
+    });
+
+    function refreshDynamicTcoChart() {
+      var d = scaleData[activeScale];
+      dynamicTcoChart.data.labels = d.labels.map(function(l) { return wrapLabel(l); });
+      if (activeTcoView === 'usd') {
+        document.getElementById('tcoChartTitle').textContent = d.titleUsd;
+        dynamicTcoChart.data.datasets = [
+          {
+            label: 'Day-1 Turnkey Client Bid ($)',
+            data: d.bids,
+            backgroundColor: '#5B8CFF',
+            borderRadius: 4
+          },
+          {
+            label: 'Integrator 5-Yr Net Profit / Loss ($)',
+            data: d.profits,
+            backgroundColor: d.profits.map(function(v) { return v >= 0 ? '#10B981' : '#F43F5E'; }),
+            borderRadius: 4
+          }
+        ];
+        dynamicTcoChart.options.scales.y = {
+          grid: oledGrid,
+          ticks: { callback: function(v) { return (v < 0 ? '−$' + Math.abs(v).toLocaleString() : '$' + v.toLocaleString()); } }
+        };
+        dynamicTcoChart.options.plugins.legend.display = true;
+        dynamicTcoChart.options.plugins.barValueLabels.enabled = false;
+      } else {
+        document.getElementById('tcoChartTitle').textContent = d.titlePct;
+        dynamicTcoChart.data.datasets = [
+          {
+            label: 'Integrator 5-Yr Net Margin (%)',
+            data: d.marginNums,
+            backgroundColor: d.marginNums.map(function(v) { return v >= 0 ? '#10B981' : '#F43F5E'; }),
+            borderRadius: 4
+          }
+        ];
+        dynamicTcoChart.options.scales.y = {
+          min: -75,
+          max: 72,
+          grid: oledGrid,
+          ticks: { callback: function(v) { return (v > 0 ? '+' : '') + v + '%'; } }
+        };
+        dynamicTcoChart.options.plugins.legend.display = false;
+        dynamicTcoChart.options.plugins.barValueLabels.enabled = true;
+      }
+      dynamicTcoChart.update();
+    }
+
+    function setTcoView(view) {
+      activeTcoView = view;
+      document.getElementById('btn-view-usd').classList.toggle('active', view === 'usd');
+      document.getElementById('btn-view-pct').classList.toggle('active', view === 'pct');
+      refreshDynamicTcoChart();
+    }
+
+    function selectScale(size) {
+      activeScale = size;
+      var sizes = [80, 320, 1280];
+      for (var i = 0; i < sizes.length; i++) {
+        document.getElementById('btn-scale-' + sizes[i]).classList.toggle('active', sizes[i] === size);
+      }
+      var d = scaleData[size];
+      document.getElementById('scaleVesselBadge').textContent = d.vessel;
+      document.getElementById('kpi-glass-bid').textContent = d.glassBid;
+      document.getElementById('kpi-glass-sub').textContent = d.glassSub;
+      document.getElementById('kpi-glass-net').textContent = d.glassNet;
+      document.getElementById('kpi-glass-margin').textContent = d.glassMargin;
+      document.getElementById('kpi-bopet-net').textContent = d.bopetNet;
+      document.getElementById('kpi-bopet-sub').textContent = d.bopetSub;
+      document.getElementById('kpi-china-net').textContent = d.chinaNet;
+      document.getElementById('kpi-china-sub').textContent = d.chinaSub;
+      document.getElementById('tcoChartNote').innerHTML = d.note;
+      refreshDynamicTcoChart();
+    }
+
+    // 5. Full 6-Option Installed 5-Year TCO (Horizontal Bar)
+    var lifecycleMargins = [
+      '+$3,655 Net (50.8%)',
+      '+$4,215 Net (53.8%)',
+      '+$3,375 Net (40.6%)',
+      '−$2,336 Loss (−39.5%)',
+      '+$3,418 Net (19.1%)',
+      'Unwarranted NOS Risk'
+    ];
+    new Chart(document.getElementById('lifecycleTcoChart'), {
+      type: 'bar',
+      data: {
+        labels: [
+          wrapLabel('PrismPixel Glass™ (4L)'),
+          wrapLabel('PrismPixel Glow™ (4L)'),
+          wrapLabel('Coated BoPET (Lease-Safe)'),
+          wrapLabel('China $35/m² PET (Yr-3 Scrape)'),
+          wrapLabel('Glimm Glassfire (1.2m EU)'),
+          wrapLabel('Legacy 3M Vikuiti NOS')
+        ],
+        datasets: [
+          {
+            label: '60-Month Installed TCO ($)',
+            data: [7200, 7840, 8320, 12640, 17920, 20800],
+            backgroundColor: ['#38EFE7', '#5B8CFF', '#8B5CF6', '#F59E0B', '#64748B', '#F43F5E'],
+            borderRadius: 4
+          }
+        ]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: {
+            beginAtZero: true,
+            max: 27000,
+            grid: oledGrid,
+            ticks: { callback: function(v) { return '$' + (v / 1000) + 'k'; } }
+          },
+          y: { grid: { display: false }, ticks: { color: '#CBD5E1', font: { size: 10, weight: '600' } } }
+        },
+        plugins: {
+          legend: { display: false },
+          barValueLabels: {
+            enabled: true,
+            datasetIndex: 0,
+            color: '#FFFFFF',
+            formatter: function(v) { return '$' + v.toLocaleString(); }
+          },
+          tooltip: makeTooltipConfig(function(ctx) {
+            return fmtUsd(ctx.parsed.x) + ' TCO • ' + lifecycleMargins[ctx.dataIndex];
+          })
+        }
+      }
+    });
+
+    // 6. 60-Month Cumulative Client TCO Stepped Line Chart
+    new Chart(document.getElementById('cumulativeTcoChart'), {
+      type: 'line',
+      data: {
+        labels: [
+          wrapLabel('Mo 0 (Install)'),
+          wrapLabel('Mo 12 (Yr 1)'),
+          wrapLabel('Mo 24 (Yr 2)'),
+          wrapLabel('Mo 35 (Pre-Fail)'),
+          wrapLabel('Mo 36 (Yr-3 Scrape)'),
+          wrapLabel('Mo 48 (Yr 4)'),
+          wrapLabel('Mo 60 (Yr 5)')
+        ],
+        datasets: [
+          {
+            label: 'PrismPixel Glass™ (4L)',
+            data: [7200, 7200, 7200, 7200, 7200, 7200, 7200],
+            borderColor: '#38EFE7',
+            backgroundColor: 'rgba(56, 239, 231, 0.08)',
+            borderWidth: 2.8,
+            pointRadius: 3.5,
+            tension: 0
+          },
+          {
+            label: 'Coated BoPET (Lease-Safe)',
+            data: [8320, 8320, 8320, 8320, 8320, 8320, 8320],
+            borderColor: '#8B5CF6',
+            borderWidth: 2.2,
+            borderDash: [4, 3],
+            pointRadius: 2.5,
+            tension: 0
+          },
+          {
+            label: 'China $35/m² PET (Yr-3 Scrape)',
+            data: [5920, 5920, 5920, 5920, 12640, 12640, 12640],
+            borderColor: '#F43F5E',
+            backgroundColor: 'rgba(244, 63, 94, 0.1)',
+            borderWidth: 3.2,
+            pointRadius: 4.5,
+            pointBackgroundColor: '#F43F5E',
+            stepped: 'after'
+          },
+          {
+            label: 'Glimm Glassfire™ (1.2m EU)',
+            data: [17920, 17920, 17920, 17920, 17920, 17920, 17920],
+            borderColor: '#64748B',
+            borderWidth: 2,
+            borderDash: [6, 4],
+            pointRadius: 2,
+            tension: 0
+          },
+          {
+            label: 'Legacy 3M Vikuiti NOS',
+            data: [20800, 20800, 20800, 20800, 20800, 20800, 20800],
+            borderColor: '#94A3B8',
+            borderWidth: 1.8,
+            borderDash: [2, 4],
+            pointRadius: 2,
+            tension: 0
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { color: '#CBD5E1', font: { size: 10, weight: '600' } }
+          },
+          y: {
+            beginAtZero: true,
+            max: 24000,
+            title: { display: true, text: 'Cumulative Client Expenditure — 320 sq. ft. (USD)', color: '#94A3B8', font: { size: 10, weight: '600' } },
+            grid: oledGrid,
+            ticks: { callback: function(v) { return '$' + (v / 1000) + 'k'; } }
+          }
+        },
+        plugins: {
+          legend: { position: 'bottom', labels: { color: '#CBD5E1', boxWidth: 11, font: { size: 10 } } },
+          tooltip: makeTooltipConfig(function(ctx) {
+            return ctx.dataset.label + ': ' + fmtUsd(ctx.parsed.y);
+          })
+        }
+      }
+    });
+
+    // 7. Interactive Regional Glazier & Finishing Labor Benchmark Chart
+    var activeLaborView = 'rates';
+    var laborLabels = [
+      wrapLabel('New York City'),
+      wrapLabel('Chicago / Cook Co.'),
+      wrapLabel('Los Angeles / SoCal'),
+      wrapLabel('Atlanta / Southeast'),
+      wrapLabel('Miami / South FL'),
+      wrapLabel('Dallas / Texas')
+    ];
+    var laborChart = new Chart(document.getElementById('laborChart'), {
+      type: 'bar',
+      data: {
+        labels: laborLabels,
+        datasets: [
+          {
+            label: '2026 Union Base + Fringe ($/hr)',
+            data: [106.40, 95.64, 83.69, 56.70, 49.86, 48.54],
+            backgroundColor: '#5B8CFF',
+            borderRadius: 4
+          },
+          {
+            label: 'BLS State Median Base ($/hr)',
+            data: [29.69, 29.73, 30.79, 20.84, 22.61, 22.95],
+            backgroundColor: '#38EFE7',
+            borderRadius: 4
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#CBD5E1', font: { size: 10, weight: '600' } } },
+          y: {
+            beginAtZero: true,
+            max: 128,
+            title: { display: true, text: 'Hourly Glazier Rate — SOC 47-2121 ($/hr)', color: '#94A3B8', font: { size: 10, weight: '600' } },
+            grid: oledGrid,
+            ticks: { callback: function(v) { return '$' + v; } }
+          }
+        },
+        plugins: {
+          legend: { position: 'bottom', labels: { color: '#CBD5E1', boxWidth: 11, font: { size: 10 } } },
+          barValueLabels: {
+            enabled: true,
+            datasetIndex: 0,
+            color: '#FFFFFF',
+            formatter: function(v) { return '$' + v.toFixed(0); }
+          },
+          tooltip: makeTooltipConfig(function(ctx) {
+            if (activeLaborView === 'rates') {
+              return ctx.dataset.label.split(' (')[0] + ': $' + ctx.parsed.y.toFixed(2) + '/hr';
+            }
+            return ctx.dataset.label + ': ' + fmtUsd(ctx.parsed.y);
+          })
+        }
+      }
+    });
+
+    function setLaborView(mode) {
+      activeLaborView = mode;
+      document.getElementById('btn-labor-rates').classList.toggle('active', mode === 'rates');
+      document.getElementById('btn-labor-project').classList.toggle('active', mode === 'project');
+      if (mode === 'rates') {
+        document.getElementById('laborChartTitle').textContent = 'Union Total Package vs. BLS State Median Base ($/hr)';
+        document.getElementById('laborChartNote').innerHTML = '<strong class="text-white">Key Takeaway:</strong> New York City\'s <span class="font-mono text-xs text-white">NY20260003</span> package hits <strong class="text-white">$106.40/hr</strong> ($49.20 base + $57.20 fringe)—2.19× Dallas\'s $48.54/hr typical union scale. In NYC, a 320 sq. ft. Lumen8 liquid install averages <strong class="text-white">$3,945 Day-1 hard cost</strong> ($12.33/sq. ft.) versus <strong class="text-pemerald">$3,385</strong> in Atlanta ($10.58/sq. ft.), widening the warranty protection value of covalent bonds and clean-release <span class="font-mono text-xs text-pviolet">BoPET</span>.';
+        laborChart.data.datasets = [
+          {
+            label: '2026 Union Base + Fringe ($/hr)',
+            data: [106.40, 95.64, 83.69, 56.70, 49.86, 48.54],
+            backgroundColor: '#5B8CFF',
+            borderRadius: 4
+          },
+          {
+            label: 'BLS State Median Base ($/hr)',
+            data: [29.69, 29.73, 30.79, 20.84, 22.61, 22.95],
+            backgroundColor: '#38EFE7',
+            borderRadius: 4
+          }
+        ];
+        laborChart.options.scales.y = {
+          beginAtZero: true,
+          max: 128,
+          title: { display: true, text: 'Hourly Glazier Rate — SOC 47-2121 ($/hr)', color: '#94A3B8', font: { size: 10, weight: '600' } },
+          grid: oledGrid,
+          ticks: { callback: function(v) { return '$' + v; } }
+        };
+        laborChart.options.plugins.barValueLabels.formatter = function(v) { return '$' + v.toFixed(0); };
+      } else {
+        document.getElementById('laborChartTitle').textContent = '320 sq. ft. Day-1 Liquid Hard Cost vs. Razor-Scrape Labor ($)';
+        document.getElementById('laborChartNote').innerHTML = '<strong class="text-white">Key Takeaway:</strong> Isolating local razor-scrape labor alone (<strong>$2.25–$3.50/sf × 320 sf</strong>) adds <strong class="text-pcrimson">$720</strong> in Atlanta up to <strong class="text-pcrimson">$1,120</strong> in New York City—before replacement film procurement, disposal, freight, rigging, or re-installation that drive the full Year-3 callback to <strong class="text-pcrimson">$4,528</strong>.';
+        laborChart.data.datasets = [
+          {
+            label: '320 sf Day-1 Liquid Hard Cost ($)',
+            data: [3945, 3745, 3905, 3385, 3465, 3465],
+            backgroundColor: '#38EFE7',
+            borderRadius: 4
+          },
+          {
+            label: 'Local Razor-Scrape Labor Line Item ($)',
+            data: [1120, 960, 1040, 720, 800, 800],
+            backgroundColor: '#F43F5E',
+            borderRadius: 4
+          }
+        ];
+        laborChart.options.scales.y = {
+          beginAtZero: true,
+          max: 4800,
+          title: { display: true, text: 'Project Cost — 320 sq. ft. Span (USD)', color: '#94A3B8', font: { size: 10, weight: '600' } },
+          grid: oledGrid,
+          ticks: { callback: function(v) { return '$' + v.toLocaleString(); } }
+        };
+        laborChart.options.plugins.barValueLabels.formatter = function(v) { return '$' + v.toLocaleString(); };
+      }
+      laborChart.update();
+    }
+
+    // 8. SOP-01 $29.00 Evaluation Kit BOM Doughnut Chart
+    new Chart(document.getElementById('kitBomChart'), {
+      type: 'doughnut',
+      data: {
+        labels: [
+          wrapLabel('Float-Glass Coupon ($6.75)'),
+          wrapLabel('BoPET Swatch ($4.60)'),
+          wrapLabel('Glow UST Swatch ($4.25)'),
+          wrapLabel('Print Inserts ($2.80)'),
+          wrapLabel('XLPE Foam & Box ($3.40)'),
+          wrapLabel('Miami Kitting ($7.20)')
+        ],
+        datasets: [
+          {
+            data: [6.75, 4.60, 4.25, 2.80, 3.40, 7.20],
+            backgroundColor: ['#38EFE7', '#8B5CF6', '#F59E0B', '#64748B', '#5B8CFF', '#10B981'],
+            borderWidth: 2,
+            borderColor: '#080A0F'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '60%',
+        plugins: {
+          legend: { position: 'bottom', labels: { color: '#CBD5E1', boxWidth: 11, font: { size: 10 } } },
+          tooltip: makeTooltipConfig(function(ctx) {
+            var v = ctx.parsed;
+            return '$' + v.toFixed(2) + ' (' + ((v / 29) * 100).toFixed(1) + '% of $29 BOM)';
+          })
+        }
+      }
+    });
+
+    // 9. 29 Target Firms by Discipline & Wave (Stacked Bar Chart)
+    new Chart(document.getElementById('campaignChart'), {
+      type: 'bar',
+      data: {
+        labels: [
+          wrapLabel('T1 AV Consultants'),
+          wrapLabel('T2 Pro-AV Integrators'),
+          wrapLabel('T3 Media & Museums'),
+          wrapLabel('T4 Lighting Design'),
+          wrapLabel('T5 Luxury Retail')
+        ],
+        datasets: [
+          {
+            label: 'Wave 1 Priority (13 Kits)',
+            data: [3, 2, 2, 4, 2],
+            backgroundColor: '#38EFE7',
+            borderRadius: 4
+          },
+          {
+            label: 'Wave 2 Expansion (16 Kits)',
+            data: [4, 4, 2, 2, 4],
+            backgroundColor: '#8B5CF6',
+            borderRadius: 4
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { stacked: true, grid: { display: false }, ticks: { color: '#CBD5E1', font: { size: 10, weight: '600' } } },
+          y: {
+            stacked: true,
+            beginAtZero: true,
+            max: 8,
+            ticks: { stepSize: 2 },
+            title: { display: true, text: 'Target Firms (#)', color: '#94A3B8', font: { size: 10, weight: '600' } },
+            grid: oledGrid
+          }
+        },
+        plugins: {
+          legend: { position: 'bottom', labels: { color: '#CBD5E1', boxWidth: 11, font: { size: 10 } } },
+          tooltip: makeTooltipConfig(function(ctx) {
+            return ctx.dataset.label.split(' (')[0] + ': ' + ctx.parsed.y + ' firms';
+          })
+        }
+      }
+    });
+
+    // 10. Live-Searchable, Filterable 29-Firm National Account Directory
+    var firms = [
+      { id: '01', name: 'Shen Milsom & Wilke', tier: 'T1', wave: 'W1', hub: 'NYC HQ', lead: 'Mark Peterson' },
+      { id: '02', name: 'Newcomb & Boyd', tier: 'T1', wave: 'W1', hub: 'Atlanta HQ', lead: 'Britton Gates, CTS-D' },
+      { id: '03', name: 'Phase Shift Consulting', tier: 'T1', wave: 'W1', hub: 'PA / DC', lead: 'Tony Warner, CSI CDT' },
+      { id: '04', name: 'Mechdyne Corporation', tier: 'T2', wave: 'W1', hub: 'Midwest, IA', lead: 'Chris Clover, Ph.D.' },
+      { id: '05', name: 'Mad Systems Inc.', tier: 'T2', wave: 'W1', hub: 'Orange, CA', lead: 'Maris & Tricia Ensing' },
+      { id: '06', name: 'Cortina Productions', tier: 'T3', wave: 'W1', hub: 'McLean, VA', lead: 'Stephen Platenberg' },
+      { id: '07', name: 'Ideum', tier: 'T3', wave: 'W1', hub: 'Corrales, NM', lead: 'Jim Spadaccini' },
+      { id: '08', name: "L'Observatoire Intl.", tier: 'T4', wave: 'W1', hub: 'NYC', lead: 'Hervé Descottes' },
+      { id: '09', name: 'Tillotson Design Assoc.', tier: 'T4', wave: 'W1', hub: 'NYC TriBeCa', lead: 'Suzan Tillotson, IALD' },
+      { id: '10', name: 'HLB Lighting Design', tier: 'T4', wave: 'W1', hub: 'Miami Brickell', lead: 'Carrie Hawley / B. Thrasher' },
+      { id: '11', name: 'Oculus Light Studio', tier: 'T4', wave: 'W1', hub: 'LA + Atlanta', lead: 'Archit Jain / Scott Hatton' },
+      { id: '12', name: 'Sawicki Tarella (STAD)', tier: 'T5', wave: 'W1', hub: 'NYC Meatpacking', lead: 'Joseph S. Tarella, AIA' },
+      { id: '13', name: 'Lalire March Architects', tier: 'T5', wave: 'W1', hub: 'NYC', lead: 'Rex Lalire' },
+      { id: '14', name: 'Jaffe Holden', tier: 'T1', wave: 'W2', hub: 'Norwalk / NYC', lead: 'Ben Bausher, CTS-D' },
+      { id: '15', name: 'Kirkegaard', tier: 'T1', wave: 'W2', hub: 'Chicago + ATL', lead: 'Clay Benning / Jeff Human' },
+      { id: '16', name: 'WJHW', tier: 'T1', wave: 'W2', hub: 'Dallas, TX', lead: 'Todd Semple' },
+      { id: '17', name: 'Vantage Tech. Consulting', tier: 'T1', wave: 'W2', hub: 'El Segundo, CA', lead: 'Phil Crompton' },
+      { id: '18', name: 'Electrosonic, Inc.', tier: 'T2', wave: 'W2', hub: 'Orlando, FL', lead: 'Sean McChesney' },
+      { id: '19', name: 'AVI-SPL (XTG Division)', tier: 'T2', wave: 'W2', hub: 'Tampa HQ, FL', lead: 'Christine Rogers' },
+      { id: '20', name: 'Diversified', tier: 'T2', wave: 'W2', hub: 'Kenilworth / NYC', lead: 'Tim Corder' },
+      { id: '21', name: 'Ford Audio-Video', tier: 'T2', wave: 'W2', hub: 'OKC + TX', lead: 'Ken Koceski, E.E.' },
+      { id: '22', name: 'ESI Design (NBBJ)', tier: 'T3', wave: 'W2', hub: 'NYC Flatiron', lead: 'Avi Grayson / Joe Owens' },
+      { id: '23', name: 'Dimensional Innovations', tier: 'T3', wave: 'W2', hub: 'KC + Atlanta', lead: 'Tucker Trotter (Dual Entity)' },
+      { id: '24', name: 'Fisher Marantz Stone', tier: 'T4', wave: 'W2', hub: 'NYC Chelsea', lead: 'Jean Sundin / C. Stone II' },
+      { id: '25', name: 'Kugler Ning Lighting', tier: 'T4', wave: 'W2', hub: 'NYC + Miami', lead: 'A. Moriarty / M. Clement' },
+      { id: '26', name: 'MBH Architects', tier: 'T5', wave: 'W2', hub: 'Alameda + NYC', lead: 'John McNulty' },
+      { id: '27', name: 'Kenneth Park Architects', tier: 'T5', wave: 'W2', hub: 'NYC + LA', lead: 'Robert Yuricic / K. Park' },
+      { id: '28', name: 'Bergmeyer', tier: 'T5', wave: 'W2', hub: 'Boston + LA', lead: 'Rachel Zsembery (B Corp)' },
+      { id: '29', name: 'Chipman Design Arch.', tier: 'T5', wave: 'W2', hub: 'Chicago + NYC', lead: 'Dave Carlson / C. Gurra' }
+    ];
+
+    var currentFirmFilter = 'all';
+
+    function filterFirms(filter) {
+      currentFirmFilter = filter;
+      var btns = document.querySelectorAll('#tierFilters .tier-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle('active', btns[i].getAttribute('data-filter') === filter);
+      }
+      applyFirmFilters();
+    }
+
+    function applyFirmFilters() {
+      var q = (document.getElementById('firmSearch').value || '').toLowerCase().trim();
+      var list = firms.filter(function(f) {
+        var matchesFilter = currentFirmFilter === 'all' || f.wave === currentFirmFilter || f.tier === currentFirmFilter;
+        if (!matchesFilter) return false;
+        if (!q) return true;
+        return (
+          f.name.toLowerCase().indexOf(q) !== -1 ||
+          f.lead.toLowerCase().indexOf(q) !== -1 ||
+          f.hub.toLowerCase().indexOf(q) !== -1 ||
+          f.tier.toLowerCase().indexOf(q) !== -1
+        );
+      });
+      document.getElementById('firmCountLabel').textContent = 'Showing ' + list.length + ' of ' + firms.length + ' flagship accounts';
+      var grid = document.getElementById('firmGrid');
+      if (list.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-center py-8 text-sm text-slate-400 font-mono">No matching accounts found. Clear search or switch tier filter.</div>';
+        return;
+      }
+      var html = '';
+      for (var j = 0; j < list.length; j++) {
+        var f = list[j];
+        var waveBadge = f.wave === 'W1'
+          ? 'bg-pcyan/15 text-pcyan border border-pcyan/40'
+          : 'bg-pviolet/20 text-pviolet border border-pviolet/40';
+        html += '<div class="oled-recessed p-3.5 hover:border-pcyan/60 transition">';
+        html += '<div class="flex items-center justify-between gap-1 mb-1.5">';
+        html += '<span class="font-mono text-[10px] font-bold text-slate-400">#' + f.id + ' • ' + f.tier + '</span>';
+        html += '<span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-[4px] ' + waveBadge + '">' + f.wave + '</span>';
+        html += '</div>';
+        html += '<div class="font-display font-bold text-white text-xs sm:text-sm leading-snug">' + f.name + '</div>';
+        html += '<div class="text-[11px] text-slate-300 mt-1">' + f.lead + '</div>';
+        html += '<div class="font-mono text-[10px] text-pcyan mt-1">' + f.hub + '</div>';
+        html += '</div>';
+      }
+      grid.innerHTML = html;
+    }
+
+    // 11. Clickable 5-Step Bench Validation Checklist
+    function toggleCheckStep(el) {
+      el.classList.toggle('checked');
+      var badge = el.querySelector('.step-badge');
+      badge.textContent = el.classList.contains('checked') ? '✓' : '○';
+      var total = document.querySelectorAll('.step-card').length;
+      var done = document.querySelectorAll('.step-card.checked').length;
+      var status = document.getElementById('checklistStatus');
+      var bar = document.getElementById('checklistBar');
+      bar.style.width = ((done / total) * 100) + '%';
+      if (done === total) {
+        status.textContent = '5 / 5 Ready for Bid Lock ✓';
+        status.className = 'text-pemerald font-bold';
+      } else {
+        status.textContent = done + ' / ' + total + ' Completed';
+        status.className = 'text-pcyan font-bold';
+      }
+    }
+
+    // 12. Scroll-Spy Navbar & 2px Prismatic Reading Progress Bar
+    var sections = document.querySelectorAll('section[id]');
+    var navLinks = document.querySelectorAll('nav .nav-link');
+    window.addEventListener('scroll', function() {
+      var scrollPos = window.scrollY + 120;
+      var activeId = '';
+      for (var i = 0; i < sections.length; i++) {
+        if (scrollPos >= sections[i].offsetTop) {
+          activeId = sections[i].getAttribute('id');
+        }
+      }
+      for (var k = 0; k < navLinks.length; k++) {
+        var href = navLinks[k].getAttribute('href').replace('#', '');
+        navLinks[k].classList.toggle('active', href === activeId);
+      }
+      var docH = document.documentElement.scrollHeight - window.innerHeight;
+      var pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+      document.getElementById('readProgressBar').style.width = pct + '%';
+    });
+
+    // 13. Responsive Resize Handler for Canvases & Plotly WebGL
+    window.addEventListener('resize', function() {
+      drawRayFrame();
+      if (activeEnvView === '2d') {
+        drawEnvelopeHeatmap();
+      } else if (plotlyRendered && typeof Plotly !== 'undefined') {
+        var surfEl = document.getElementById('plotlyOpticalSurface');
+        if (surfEl) Plotly.Plots.resize(surfEl);
+      }
+    });
+
+    // Initialize All Interactive Modules on Load
+    filterFirms('all');
+    updateTariffCalc(320);
+    updateRayStatusBadge();
+    initRayObserver();
+    drawEnvelopeHeatmap();
+    bindEnvelopeInteraction();
+  </script>
+</body>
+</html>
